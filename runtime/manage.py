@@ -86,6 +86,9 @@ def configure(profile=None, browser=None):
         student={'workspace':str(ROOT),'browser':selected,'browser_profile':chosen})
     from runtime.quiet_telegram import configure as quiet_telegram, POLICY as telegram_policy
     quiet_telegram(config)
+    from runtime.windows_shell import configure as configure_windows_shell
+    bash=configure_windows_shell(config,secrets.get('HERMES_GIT_BASH_PATH'))
+    if bash:write_env(home/'.env',{'HERMES_GIT_BASH_PATH':bash})
     old_path.write_text(yaml.safe_dump(config,sort_keys=False,allow_unicode=True),encoding='utf-8')
     write_env(ROOT/'.env',{'BROWSER':selected,'BROWSER_PROFILE_DIRECTORY':chosen})
     from runtime.patches import apply
@@ -133,6 +136,9 @@ def profile_env():
     allowed={'NVIDIA_API_KEY','TELEGRAM_BOT_TOKEN','TELEGRAM_ALLOWED_USERS',
              'PLAYWRIGHT_MCP_EXTENSION_TOKEN','N8N_API_KEY','N8N_BASE_URL','MAX_REPLACEMENT_BATCHES'}
     safe={k:v for k,v in values.items() if k in allowed}
+    if os.name=='nt':
+        from runtime.windows_shell import find_git_bash
+        safe['HERMES_GIT_BASH_PATH']=find_git_bash(read_env(ROOT/'.env').get('HERMES_GIT_BASH_PATH') or values.get('HERMES_GIT_BASH_PATH'))
     safe.update(TELEGRAM_HOME_CHANNEL=values.get('TELEGRAM_ALLOWED_USERS',''),
                 GATEWAY_ALLOW_ALL_USERS='false',TELEGRAM_ALLOW_ALL_USERS='false',GATEWAY_ALLOWED_USERS='')
     # Upstream reloads this dotenv later with override=True; persist the same constraints.

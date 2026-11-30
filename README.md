@@ -25,6 +25,8 @@ After Continue, the agent reviews all four alternatives in the browser, selects 
 
 Telegram stays quiet during routine work. It sends required choices, brief stage-completion updates, final delivery and actionable errors with their fixes. Existing installs can apply this with `./quiet-telegram.ps1`, then restart an idle gateway. See [Telegram updates](docs/telegram-updates.md).
 
+For the Windows WSL/Bash lookup error or invalid browser-click references, existing installs can run `./apply-recovery.ps1` after pulling updates, then restart an idle gateway. See [failure recovery](docs/failure-recovery.md). It pins full Git Bash and updates browser-call settings/instructions; it does not execute a production test or prove a previously blocked button is fixed.
+
 `projects/` holds each student's plans, selected media, review records and final video. `.local/` holds the isolated Hermes runtime, private profile, voice inventory and reusable intro. Both are ignored by Git. Other Hermes installations and Chrome profiles are not reset.
 
 - `./start.ps1`: start this clone's Telegram gateway; refuse duplicate pollers.

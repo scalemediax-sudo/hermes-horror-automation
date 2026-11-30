@@ -30,6 +30,16 @@ Watch all four takes fully in browser, with real playback tools/screenshots acro
 
 Save project state after each completed artifact and a small `checkpoint.json` before yielding. Include current stage, provider project URL, provider job IDs, submitted/pending jobs, next scene and precise next step. Resume pending jobs before new submissions. A poll timeout is not permission to submit a duplicate generation. All titles get separate provider projects. For partial UI failure, re-inspect the current project before clicking Create again.
 
+### Browser-call recovery
+
+Read the actual tool schema. Copy the exact `ref`/`target` from the latest snapshot, never a button description; `element` is descriptive only when the schema requests it. After navigation/rerender take a fresh snapshot. Native `document.querySelector()` accepts CSS, not Playwright's `:has-text()` syntax; never paste that syntax into browser JavaScript. Prefer the supported browser click tool and snapshot ref over evaluated clicks.
+
+A click timeout waiting for visible/enabled/stable does not identify which condition failed and does not mean the browser disconnected. Inspect loading state, disabled attributes, overlays/dialogs and animations using actual UI evidence. Allow one normal retry after the obstruction clears and a fresh snapshot; the action timeout is 15 seconds. Do not force-click, dispatch synthetic JavaScript clicks, remove overlays or alter disabled controls to bypass actionability. If still blocked, save evidence and report the actual timeout with the next supported step.
+
+A successful click response or JavaScript invocation does not establish that a generation was submitted. Look for a new job/card/queue ID or actual output, save it, and inspect existing pending work before retrying. If no job/output or explicit provider error is visible, report “Generation was not confirmed; the cause is not established.” Do not infer that Flow needs an API key, more credits, an upgrade, or a different account without an explicit current UI message. Flow uses the signed-in browser; NVIDIA's key is for Hermes only. No further paid submissions while queue state is ambiguous.
+
+The terminal is native Windows using verified Git for Windows Bash, not WSL. Use Bash syntax in the terminal tool, and explicitly invoke powershell.exe for PowerShell commands; do not mix PowerShell variables into Bash. System32/bash.exe is the WSL launcher and must never be selected. Missing full Git Bash is an installation blocker with an explicit fix, not a reason to reset Chrome.
+
 ## Onboarding, speech and edit
 
 Onboarding asks once for intro and audio provider/voice; cache observed voice inventory rather than repeatedly asking. Reuse per-speaker preferences automatically; request a replacement only if the provider actually no longer offers that voice. Narration/offscreen speech is the default; do not promise native lip sync from a silent animation model. Use Google AI Studio or ElevenLabs through the signed-in browser, never invented voice IDs.

@@ -26,6 +26,8 @@ This package carries forward fixes from the earlier Windows/Hermes automation. H
 
 ## Recovery order
 
+Existing installs receiving WSL `/bin/bash` errors or invalid browser refs: pull latest, run `./apply-recovery.ps1`, then restart the gateway only when idle. This pins a verified full Git for Windows Bash in the private env, sets Playwright's action timeout to 15 seconds and installs reference-argument validation/recovery instructions. It does not run the browser or restart the bot. New onboarding receives these defaults automatically. A longer timeout does not fix permanently hidden/disabled buttons; inspect actual actionability and follow the skill's browser-call recovery section. Native querySelector cannot use Playwright `:has-text()`. A click invocation alone is never proof of submitted/completed generation. API-key/credit claims require explicit current provider evidence.
+
 1. Read `studio.py status`, the project's `checkpoint.json`, and private gateway health. Determine whether the failing layer is model, Telegram, browser transport, provider UI or media/format validation.
 2. Retry one page action using a fresh snapshot. If the same failure persists or a transport cooldown begins, stop hammering the tool. Checkpoint the failed action and its actual provider job state.
 3. Check only this clone's `.local/hermes-home/logs/gateway-stdio.log` and `gateway_state.json`. Logs may contain private URLs/messages; sanitize before sharing. Run runtime `manage.py health`. Registered tools do not prove an authorized Chrome connection; perform a harmless real browser action separately.
