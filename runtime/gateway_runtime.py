@@ -1,0 +1,27 @@
+"""Background Windows entrypoint: pywin32 hooks, TLS and real MCP discovery."""
+import os
+from pathlib import Path
+import runpy
+import site
+import sys
+import json
+
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+venv=Path(os.environ['VIRTUAL_ENV'])
+site.addsitedir(str(venv/'Lib/site-packages'))
+home=Path(os.environ['HERMES_HOME']);log=home/'logs/gateway-stdio.log';log.parent.mkdir(parents=True,exist_ok=True)
+if sys.stdout is None:sys.stdout=open(log,'a',encoding='utf-8',buffering=1)
+if sys.stderr is None:sys.stderr=sys.stdout
+from runtime.manage import profile_env
+profile_env()
+from runtime.patches import apply
+apply(root/'.local/runtime/hermes-agent')
+from tools.mcp_tool import _MCP_AVAILABLE, discover_mcp_tools
+if not _MCP_AVAILABLE:raise RuntimeError('MCP dependencies did not load; repair pywin32/venv initialization.')
+names=discover_mcp_tools()
+required={'mcp_playwright_browser_snapshot','mcp_playwright_browser_click','mcp_playwright_browser_type'}
+if not required <= set(names):raise RuntimeError('Playwright MCP did not register its browser tools. Repair onboarding; do not start a browser-less bot.')
+(home/'runtime-health.json').write_text(json.dumps({'pid':os.getpid(),'mcp_tools':len(names),'required_browser_tools':True,'tls_verification':True},indent=2)+'\n')
+sys.argv=['hermes','gateway','run']
+runpy.run_module('hermes_cli.main',run_name='__main__')

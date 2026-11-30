@@ -1,0 +1,12 @@
+# Verification and limits
+
+Verified locally on Windows on 2026-11-30 before publication:
+
+- Ten regression/package tests passed: source script preservation including omission/reordering/duplication rejection; scene-only gallery batching, send resume and identical-file regeneration; unauthorized Telegram binding rejection; isolated/idempotent configuration and hidden credentials; clone-local credential resolution; inherited and persisted account/ACL filtering; idempotent patches against the exact pinned upstream source with real transport-error counting retained; valid PowerShell entry-point path; stale health rejection; Telegram rate-limit upload rewind.
+- A separate integration fixture passed supplied-script automatic timing, scene-only manifest, required real owner Continue, changed-image invalidation and selective regeneration. Motion-only repairs preserve an existing gallery Continue; full-plan take hashes still invalidate old reviews.
+- All Python modules compiled. All three PowerShell scripts parsed. `onboard.ps1 -CheckOnly` found a supported Python and Git/Node/npm/FFmpeg/FFprobe without installing or changing the live personal gateway. Global unsupported Python is not selected over a supported launcher candidate.
+- The configured package versions exist; the narrow upstream patch compiles and is repeatable. Public content is checked for personal paths, secret patterns, private runtime/project files and generated media before push.
+
+The tests use isolated fixtures and mocked Telegram responses. They are kept outside the public repository as requested. No real Telegram messages, provider generation credits, images, audio, video or deployments were used for this verification. The current personal production gateway was not restarted or changed.
+
+This is not a claim of a fresh Windows VM end-to-end install or a completed student video. The full download/install, provider accounts, extension consent, harmless browser click, model response, actual media review and rendering need the student's onboarding/run. Browser tool registration is checked at gateway startup but does not prove Chrome authorization or provider sign-in. Providers can change UIs, models, quotas and plans. A coding agent must have actual terminal/computer tools; instructions alone do not grant them. First-time extension installation/permission, account login and security challenges remain normal user actions.

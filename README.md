@@ -1,0 +1,33 @@
+# Hermes Horror Automation
+
+A Windows toolkit and Hermes skill for creating Hindi horror videos through your existing Chrome session, controlled from Telegram. NVIDIA runs the agent; Google Flow creates references and scene images; Vibes animates; Google AI Studio or ElevenLabs produces speech; FFmpeg assembles the selected clips and your intro.
+
+## Start here
+
+1. Clone this repository and open its folder in Antigravity or another coding agent with terminal and computer/browser tools.
+2. Type **onboarding**. The agent follows [AGENTS.md](AGENTS.md) and [the onboarding checklist](docs/onboarding.md), installs the pinned Hermes runtime and missing Windows tools, and prepares your private configuration.
+3. Fill **NVIDIA_API_KEY** and **TELEGRAM_BOT_TOKEN** in `.env`, copied from `.env.example`. Use your own new bot from BotFather. Never paste keys into a chat or commit `.env`.
+4. Complete the one-time Telegram owner link, Chrome extension consent, and provider sign-ins. Pick your existing Chrome profile. Supply your reusable 5–6 second intro with audio and choose your audio provider/voice.
+5. Run `./start.ps1` in PowerShell. Message your bot **start automation**.
+
+Manual setup entry point: `./onboard.ps1`. It can be rerun after interrupted downloads. Installer/license, extension and account screens may require you to act. A Git clone cannot grant browser permissions or log into your accounts. On machines restricting PowerShell scripts, follow your organization's script policy; the Python entry point is `python setup/onboard.py install` after prerequisites are installed.
+
+Only two keys are required. `N8N_API_KEY` and `N8N_BASE_URL` are optional placeholders for an integration you explicitly request; this browser workflow does not require n8n. Flow, Vibes and voice providers use their browser interfaces and your subscriptions/credits. No provider credits are included.
+
+## What the bot asks
+
+- **Your script or a new story?** Your script keeps its wording: no duration question, estimate or word-count gate. For a new story, choose duration, then select one of two complete script options.
+- **Scene-image gallery:** receive numbered scene images only. Reply **Regenerate 1, 3, 6** to replace those openings, or **Continue** to animate.
+
+After Continue, the agent reviews all four alternatives in the browser, selects a suitable take, downloads only that take, generates narration and edits the video. Small cosmetic defects may pass. Wrong action, broken anatomy, major continuity errors or a frozen shot fail. There are no per-shot creative approvals. One automatic replacement batch per failed scene is allowed by default. Real login, credit, provider or technical failures pause with a saved checkpoint rather than silently spending forever.
+
+## Files and commands
+
+`projects/` holds each student's plans, selected media, review records and final video. `.local/` holds the isolated Hermes runtime, private profile, voice inventory and reusable intro. Both are ignored by Git. Other Hermes installations and Chrome profiles are not reset.
+
+- `./start.ps1`: start this clone's Telegram gateway; refuse duplicate pollers.
+- `./stop.ps1`: stop this clone's idle gateway. Cancel an active task in Telegram first.
+- `python studio.py --help`: planning, gallery, asset registration and edit commands.
+- [Production instructions](docs/production.md), [plan format](docs/plan-format.md), [failure recovery](docs/failure-recovery.md), [verification limits](docs/verification.md).
+
+This release targets native Windows with Python 3.11–3.13. Keep the computer on and Chrome available while it operates. Cloning this repository does not provide a cloud desktop or make browser automation run with the computer off. Third-party UIs and model availability can change; [versions.json](versions.json) pins the tested integration versions.
