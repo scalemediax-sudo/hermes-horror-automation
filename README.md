@@ -23,6 +23,8 @@ After Continue, the agent reviews all four alternatives in the browser, selects 
 
 ## Files and commands
 
+Telegram stays quiet during routine work. It sends required choices, brief stage-completion updates, final delivery and actionable errors with their fixes. Existing installs can apply this with `./quiet-telegram.ps1`, then restart an idle gateway. See [Telegram updates](docs/telegram-updates.md).
+
 `projects/` holds each student's plans, selected media, review records and final video. `.local/` holds the isolated Hermes runtime, private profile, voice inventory and reusable intro. Both are ignored by Git. Other Hermes installations and Chrome profiles are not reset.
 
 - `./start.ps1`: start this clone's Telegram gateway; refuse duplicate pollers.

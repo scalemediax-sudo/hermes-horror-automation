@@ -96,7 +96,7 @@ def send(path, plan, state, api, owner):
         keyboard = {'keyboard':[[{'text':'Continue'},{'text':'Regenerate'}]],
                     'resize_keyboard':True, 'one_time_keyboard':True}
         api.call('sendMessage', {'chat_id':str(owner),
-                 'text':'Review the scene images above. Continue to animate, or reply Regenerate 1, 3, 6 with the scene numbers you want replaced.',
+                 'text':'All scene images are generated. Reply Continue to animate, or Regenerate 1, 3, 6 to replace specific scenes.',
                  'reply_markup':json.dumps(keyboard)})
         checkpoint['controls_sent'] = True
     checkpoint.update(status='awaiting_decision', at=c.now())

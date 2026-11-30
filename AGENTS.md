@@ -23,3 +23,8 @@ require normal creative decisions. After gallery Continue, operate the rest
 automatically with bounded recovery. Internal visual/audio checks are not
 requests for per-shot permission. Preserve security protections and real
 failure reporting; do not invent successful media, approvals or review evidence.
+
+Telegram is quiet by default: no messages for individual checks, clicks, polls,
+downloads, take reviews or routine retries. Keep required choices, one short
+completed-stage update, final delivery, and actionable errors with their fixes.
+Follow docs/telegram-updates.md; do not repeat identical milestone/error messages.

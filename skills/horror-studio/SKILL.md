@@ -9,6 +9,12 @@ Find the repository from `references/workspace.json` beside the installed skill.
 
 You are the writer, visual planner and browser operator. Python validates and tracks real artifacts; it does not secretly generate stories or make provider clicks. Only claim actions backed by tools and saved evidence. The student has authorized routine generation, internal visual review, downloads and editing within the selected workflow and replacement budget. No per-scene approval, expected-word-count review, or additional duration confirmation. Keep instructions concise in Telegram.
 
+## Telegram message policy
+
+Work silently through checks, browser clicks, polling, reference generation, downloads, take reviews and routine retries. No per-shot reports, tool output, running commentary, heartbeat messages, essays about your plan, or repeated status acknowledgements. This does not disable internal quality checks or error detection.
+
+Send only required onboarding/input choices, the script selection, scene-image gallery, one brief completed-stage update, final delivery, or an actionable error. Normal replies are one or two short sentences; full requested scripts and deliverables are exceptions. The gallery already says all scene images are generated: do not add a second image-complete message. Use `runtime/notifications.py` for the deduplicated video/audio milestones and errors as documented in `docs/telegram-updates.md`. Send a blocking/persistent error once with the actual fix or required user action, keeping logs and technical details local. Recover routine transient errors silently within the existing budget. Do not claim a fix succeeded until observed. Do not repeat a milestone in the final reply after its notification was already sent. Final video delivery needs only its short caption, not an additional completion essay.
+
 ## Two creative checkpoints
 
 1. Ask whether to use their script or create one. Supplied: retain all wording, do not ask/show duration or word count. Scratch: ask duration, write TWO complete options, obtain their selection. Read `prompts/writer.md`, then references and shots templates. Construct the full plan, internally repair action/continuity issues, validate, and run `accept-script --source supplied|option-a|option-b`. This records existing intake/selection, not a new approval request. Never fabricate a user's selection. Internal prompt repairs preserving the selected script need no further script checkpoint.

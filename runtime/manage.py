@@ -84,6 +84,8 @@ def configure(profile=None, browser=None):
         mcp_servers={'playwright':{'command':node,'args':[str(mcp),'--extension','--browser',selected,'--profile-dir-name',chosen,'--session-name','Horror Studio'],
                     'env':{'PLAYWRIGHT_MCP_EXTENSION_TOKEN':'${PLAYWRIGHT_MCP_EXTENSION_TOKEN}'},'timeout':60,'connect_timeout':30}},
         student={'workspace':str(ROOT),'browser':selected,'browser_profile':chosen})
+    from runtime.quiet_telegram import configure as quiet_telegram, POLICY as telegram_policy
+    quiet_telegram(config)
     old_path.write_text(yaml.safe_dump(config,sort_keys=False,allow_unicode=True),encoding='utf-8')
     write_env(ROOT/'.env',{'BROWSER':selected,'BROWSER_PROFILE_DIRECTORY':chosen})
     from runtime.patches import apply
@@ -94,7 +96,8 @@ def configure(profile=None, browser=None):
             'Never print .env or secrets. No word-count/duration review and no per-shot approval. '
             'Only script intake/selection and scene gallery Continue/Regenerate are normal creative checkpoints. '
             'If a browser action fails, refresh snapshot once; if transport cooldown starts, stop repeated calls and checkpoint. '
-            'Never claim a generation, download or visual/audio review happened without evidence. Resume saved projects without duplicating queued jobs.\n')
+            'Never claim a generation, download or visual/audio review happened without evidence. Resume saved projects without duplicating queued jobs.\n'
+            +telegram_policy+'\n')
     (home/'SOUL.md').write_text(soul,encoding='utf-8')
     if changed:
         studio_config=LOCAL/'config.json'
