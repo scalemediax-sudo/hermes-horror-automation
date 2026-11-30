@@ -5,6 +5,12 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 # Hermes Horror Automation
 
+## Adaptive controller
+
+Read `docs/adaptive-browser.md` before first production use of this version. AI owns adaptive creative planning, not a fixed duration template. Write and repair the internal hash-bound semantic-review.json using runtime.plan_checks; this is not another approval. After script approval and current compiled prompts, bind the observed Flow project and use registered `horror_flow_advance(project)` for routine image dispatch. Honor its waits; do not await each accepted image before the next independent submission. If unavailable, inspect runtime health and source/installed skill hashes rather than pretending it ran or restarting an active gateway.
+
+For `needs_observation`, inspect/select actual saved ingredients, current UI mappings or original downloads through existing browser tools. These are internal tasks, not per-scene permission requests. An unknown submission must be reconciled before another Generate click. Controller assets require original-download and exact-file visual evidence, as documented. Register the original then complete its queue item. The mappings have offline coverage, not a completed live demonstration. This section supersedes older manual queue-dispatch instructions below; provider order and both creative checkpoints remain unchanged.
+
 Find the repository from `references/workspace.json` beside the installed skill. When using the source skill directly, the repository is three parent directories above this file. Work there, never in an invented downloads folder. Read `docs/production.md` and the owning prompt files just before their stage. Read `docs/onboarding.md` only for onboarding or missing setup. Commands below use the repository's runtime Python at `.local/runtime/hermes-agent/venv/Scripts/python.exe`; Python examples assume that executable, not an arbitrary global Python.
 
 You are the writer, visual planner and browser operator. Python validates and tracks real artifacts; it does not secretly generate stories or make provider clicks. Only claim actions backed by tools and saved evidence. The student has authorized routine generation, internal visual review, downloads and editing within the selected workflow and replacement budget. No per-scene approval, expected-word-count review, or additional duration confirmation. Keep instructions concise in Telegram.

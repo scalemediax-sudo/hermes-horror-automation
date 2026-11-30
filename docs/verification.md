@@ -1,5 +1,7 @@
 # Verification and limits
 
+Adaptive-controller checks live in `verification/adaptive/`. Run `py -3.12 -m unittest discover -s verification/adaptive -v` on Windows with FFprobe available. They use synthetic plans and fake MCP boundary fixtures, plus local generated pixel files. Passing them is not a live Flow demonstration, browser compatibility guarantee or tested installation upgrade. See docs/adaptive-browser.md for the deferred real walkthrough and evidence requirements. No production project, browser session, gateway or Telegram bot is touched by those checks.
+
 Verified locally on Windows on 2026-11-30 before publication:
 
 - Ten regression/package tests passed: source script preservation including omission/reordering/duplication rejection; scene-only gallery batching, send resume and identical-file regeneration; unauthorized Telegram binding rejection; isolated/idempotent configuration and hidden credentials; clone-local credential resolution; inherited and persisted account/ACL filtering; idempotent patches against the exact pinned upstream source with real transport-error counting retained; valid PowerShell entry-point path; stale health rejection; Telegram rate-limit upload rewind.

@@ -1,5 +1,7 @@
 # Submit now, collect later
 
+With the adaptive controller installed, use `horror_flow_advance(project)` for routine dispatch. It owns reservation, observed acceptance, short spacing and reconciliation. Follow `docs/adaptive-browser.md`; retain the raw queue commands below for inspection and evidence-backed completion, not duplicate manual submissions.
+
 Do not wait for each image to finish before submitting the next independent prompt. The target cadence is **one submission about five seconds after the previous accepted submission**, with up to three outstanding jobs at a time. Five seconds is spacing, not a claim that generation finishes in five seconds. Browser actions/model latency may make the actual interval longer. A disabled submit control, provider queue limit, rate-limit notice or unknown submission state takes precedence; never force or bypass it.
 
 ## Dependency waves and consistency

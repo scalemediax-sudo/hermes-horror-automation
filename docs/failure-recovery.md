@@ -1,5 +1,7 @@
 # Failure audit and recovery
 
+For adaptive controller runs, `docs/adaptive-browser.md` takes precedence over repeating manual dispatch. Unknown reservations require reconciliation before another click. Source/installed instruction drift is a local update issue, not permission to rewrite the skill during production.
+
 This package carries forward fixes from the earlier Windows/Hermes automation. Historical problems were not all the same failure. Never reset Chrome or delete the student's profile as a generic repair.
 
 | Observed failure | Cause / correction in this package |
