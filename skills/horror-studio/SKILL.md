@@ -5,6 +5,12 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 # Hermes Horror Automation
 
+## Fresh generation versus resume
+
+An explicit request such as "start a completely new generation", "start a new video", or `/new` starts fresh intake. The gateway preserves the prior project, fences it inactive and uses native Hermes session reset before forwarding a fresh-intake request. Keep browser/profile, intro and voice preferences, but never copy the old script, approvals, gallery, queue or provider URLs into the new run. Create a distinct local project with `studio.py new --request-id REQUEST_ID` using the ID in that intake message after obtaining the required information; create new provider projects for that run. A later Stop/New supersedes older intake IDs. Until a current project is activated, old explicit `--project` tool calls are blocked. Do not interpret a fresh request as Continue or Regenerate.
+
+`/stop` or "stop generation" stops new local production actions and preserves existing files and pending provider receipts. It does not undo an already submitted provider job. Continue after an ordinary stop may resume that paused run. Continue after a fresh request must never fall back to the previous project. To return to an older run after switching, require an explicit project selection and use `studio.py resume --project PATH` rather than silently reactivating it.
+
 ## Background browser operation
 
 Use the saved browser/profile and MCP-controlled project tab for element-based input. Do not repeatedly select/raise its tab or tell the user to keep Flow focused during normal clicks, fills, snapshots or job polling. MCP's controlled page is separate from the user's manually selected Chrome tab. Verify the intended site/project and current refs; if the controlled tab closes, navigates elsewhere or disappears, stop and rebind deliberately rather than using a neighboring page. Do not minimize/close Chrome to simulate background use; hidden-page rendering/provider behavior still needs live verification.

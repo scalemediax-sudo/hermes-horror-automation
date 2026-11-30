@@ -19,7 +19,10 @@ def location(project):
     path=Path(project)
     if not path.is_absolute(): path=c.ROOT/path
     if path.is_dir(): path=path/'plan.json'
-    return c.project(path)
+    result=c.project(path)
+    from runtime.run_lifecycle import require_active
+    require_active(result[0])
+    return result
 
 
 def _reconcile(path, observations, now=None):

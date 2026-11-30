@@ -49,6 +49,8 @@ async def before_submission(server,snapshot,ref,now=None):
         c.need(parsed.hostname in ('flow.google.com','flow.google','labs.google') and match,'Current Flow project is unknown')
         project_id=match[1];path=_project(project_id)
         with store.lock(path.parent):
+            from runtime.run_lifecycle import require_active
+            require_active(path)
             path,plan,state=c.project(path);c.approved(plan,state)
             compiled=c.read(path.with_name('visual-prompts.json'))
             c.need(compiled.get('plan_sha256')==c.plan_hash(plan),'Recompile the locked plan before generation')

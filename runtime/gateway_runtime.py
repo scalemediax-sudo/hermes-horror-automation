@@ -21,6 +21,8 @@ from runtime.gallery_patch import apply as patch_gallery
 from runtime.workflow_integrity import apply as patch_workflow
 patch_gallery(root/'.local/runtime/hermes-agent')
 patch_workflow(root/'.local/runtime/hermes-agent')
+from runtime.run_lifecycle import apply as patch_lifecycle
+patch_lifecycle(root/'.local/runtime/hermes-agent')
 from tools.mcp_tool import _MCP_AVAILABLE, discover_mcp_tools
 if not _MCP_AVAILABLE:raise RuntimeError('MCP dependencies did not load; repair pywin32/venv initialization.')
 names=discover_mcp_tools()
@@ -36,6 +38,7 @@ instructions=instruction_status(root/'skills/horror-studio/SKILL.md',home/'skill
     'timeout_recovery_routing':True,'browser_visibility_preflight':True,'tls_verification':True,
     'adaptive_controller':controller,'instructions':instructions,'background_element_input':True,
     'automatic_tab_activation':False,'foreground_pointer_guard':True,'browser_screenshot_multimodal':True,
-    'page_scoped_button_input':True,'telegram_scene_multiselect':True,'repository_skill_guard':True,'raw_generation_guard':True},indent=2)+'\n')
+    'page_scoped_button_input':True,'telegram_scene_multiselect':True,'repository_skill_guard':True,'raw_generation_guard':True,
+    'fresh_generation_routing':True},indent=2)+'\n')
 sys.argv=['hermes','gateway','run']
 runpy.run_module('hermes_cli.main',run_name='__main__')

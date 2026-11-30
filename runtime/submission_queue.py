@@ -28,6 +28,9 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
     if not path.is_absolute():path=ROOT/path
     if path.is_dir():path=path/'plan.json'
     path,plan,state=c.project(path);c.approved(plan,state)
+    if command!='status':
+        from runtime.run_lifecycle import require_active
+        require_active(path)
     c.need(1<=revision<=999,'Revision must be between 1 and 999')
     def revision_file(number):return path.parent/('submission-queue.json' if number==1 else f'submission-queue-{number}.json')
     file=revision_file(revision)

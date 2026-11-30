@@ -7,6 +7,8 @@ from . import core as c
 
 
 def manifest(path, plan, state):
+    from runtime.run_lifecycle import require_active
+    require_active(path)
     c.approved(plan, state)
     from runtime.asset_evidence import registered_asset_ready
     compiled_file=path.with_name('visual-prompts.json')
@@ -83,6 +85,8 @@ def keyboard(plan, checkpoint):
 
 
 def callback(path, data, *, owner, user_id, chat_id, chat_type, message_id, query_id):
+    from runtime.run_lifecycle import require_active
+    require_active(path)
     """Validate an actual callback and persist only the picker or final intent."""
     from runtime.operation_store import lock
     c.need(str(owner).isdigit() and str(user_id) == str(chat_id) == str(owner)
@@ -176,6 +180,8 @@ def _serialized(path, state, operation, *args, **kwargs):
     from runtime.operation_store import lock
     path, _, _ = c.project(path)
     with lock(path.parent):
+        from runtime.run_lifecycle import require_active
+        require_active(path)
         path, plan, latest = c.project(path)
         result = operation(path, plan, latest, *args, **kwargs)
         state.clear()

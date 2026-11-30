@@ -21,6 +21,8 @@ def parser():
     sub.add_parser('onboarding-status')
     new = sub.add_parser('new'); new.add_argument('--title', required=True); new.add_argument('--duration', type=int)
     new.add_argument('--source', choices=('supplied','scratch'), default='scratch')
+    new.add_argument('--request-id')
+    resume=sub.add_parser('resume');resume.add_argument('--project',required=True)
     for name in ('status', 'validate', 'preflight', 'accept-script', 'gallery-prepare', 'gallery-send', 'gallery-decision', 'replacement-batch', 'asset', 'choose-voice', 'review-take', 'select', 'audio', 'ready', 'edit', 'motion-prompt'):
         sp = sub.add_parser(name); sp.add_argument('--project', '--plan', help='Plan path or project directory; defaults to the saved current project')
         if name in ('status', 'validate', 'preflight'):
@@ -129,8 +131,15 @@ def main():
             plan = {'format': 'antigravity.horror.v1', 'title': args.title, 'target_seconds': duration, 'script_source':args.source,
                     'script_options': [], 'script': [], 'characters': [], 'backgrounds': [], 'scenes': []}
             c.save(folder/'plan.json', plan); c.save(folder/'state.json', {'created_at': c.now()})
-            cfg = c.config(); cfg['current_project'] = (folder/'plan.json').relative_to(c.ROOT).as_posix(); c.save(c.LOCAL/'config.json', cfg)
+            from runtime.run_lifecycle import bind_new_project
+            bind_new_project(folder/'plan.json',args.request_id)
             emit({'project': str(folder/'plan.json'), 'next': 'Ask for supplied script or write two complete options, obtain choice/approval, then fill the plan.'}); return
+        if command=='resume':
+            from runtime.run_lifecycle import resume_project
+            selected=Path(args.project)
+            if not selected.is_absolute():selected=c.ROOT/selected
+            if selected.is_dir():selected=selected/'plan.json'
+            resume_project(selected);emit({'resumed_project':str(selected),'new_generation':False});return
         project_file = args.project or c.config().get('current_project')
         c.need(project_file, 'No current project. Create a project with new or pass --project.')
         project_file = Path(project_file).expanduser()
@@ -141,6 +150,9 @@ def main():
                 project_file = c.ROOT / project_file
         if project_file.is_dir(): project_file = project_file / 'plan.json'
         path, plan, state = c.project(project_file)
+        if command not in ('status','validate','preflight'):
+            from runtime.run_lifecycle import require_active
+            require_active(path)
         if command == 'status':
             try: c.ready(path, plan, state); next_step = 'Ready to edit or inspect saved delivery'
             except (ValueError, KeyError, TypeError) as error: next_step = str(error)
