@@ -88,8 +88,35 @@ def apply(source):
                 result = await server.session.call_tool(tool_name, arguments=args)'''
         if text.count(old)!=1:raise RuntimeError('Pinned Hermes dispatch changed. Refusing an unverified actionability patch.')
         text=text.replace(old,new,1)
+    marker='# Horror Studio: route locator timeouts into verified recovery.'
+    if marker not in text:
+        old='''        async def _call():
+            async with server._rpc_lock:
+                result = await server.session.call_tool(tool_name, arguments=args)'''
+        new='''        # Horror Studio: route locator timeouts into verified recovery.
+        from runtime.browser_recovery import before_call as recovery_before_call
+        recovery = recovery_before_call(server_name, tool_name, args)
+        if recovery is not None:
+            return json.dumps(recovery, ensure_ascii=False)
+
+        async def _call():
+            async with server._rpc_lock:
+                result = await server.session.call_tool(tool_name, arguments=args)'''
+        if text.count(old)!=1:raise RuntimeError('Pinned Hermes dispatch changed. Refusing unverified timeout routing.')
+        text=text.replace(old,new,1)
+        old='''                return json.dumps({
+                    "error": _sanitize_error(
+                        error_text or "MCP tool returned an error"
+                    )
+                }, ensure_ascii=False)'''
+        new='''                from runtime.browser_recovery import on_error as recovery_on_error
+                safe_error = _sanitize_error(error_text or "MCP tool returned an error")
+                return json.dumps(recovery_on_error(server_name, tool_name, args, safe_error), ensure_ascii=False)'''
+        if text.count(old)!=1:raise RuntimeError('Pinned Hermes error response changed. Refusing unverified recovery routing.')
+        text=text.replace(old,new,1)
     path.write_text(text,encoding='utf-8')
     return {'application_errors_do_not_trip_transport_circuit':True,
             'explicit_snapshot_ref_normalization':True,
             'browser_reference_validation':True,
-            'synthetic_click_guard':True}
+            'synthetic_click_guard':True,
+            'timeout_recovery_routing':True}
