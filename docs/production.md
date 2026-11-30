@@ -10,6 +10,8 @@ Read `prompts/references.md` and `prompts/shots.md`. Fill `plan.json` in the cre
 
 ## References, openings, and gallery
 
+Read `docs/batch-submission.md`. Submit independent jobs about five seconds apart after acceptance, then collect/inspect results in batches rather than waiting for each image individually. Preserve the dependency order for character/background conditioning. Select actual saved character tags/reference attachments for each scene; logical IDs alone are insufficient. Respect the lower of the three-job window and the current provider's supported capacity. Use the image submission ledger to avoid duplicate work on resume.
+
 Open a NEW Flow project for this title. Save its URL in `checkpoint.json` before generation. Use the actual UI's image mode/reference controls, not guessed selector names. Generate empty rooms and reusable character sheets, inspect for the required flat 2D style, download and register each with `asset --id ID --file PATH --source-url URL`. IDs do not replace real attached reference images.
 
 Create every COMPLETE scene opening using the matching background and visible opening cast attachments. Match pre-action props, camera orientation and lighting. Inspect against the Hindi/action and save/register as `opening-001`, etc. Do not generate an ending image by default. Reuse character/room assets across shots. Keep characters appearing later in `characters` even when absent from `opening_characters`.

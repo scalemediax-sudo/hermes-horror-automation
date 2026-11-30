@@ -16,6 +16,8 @@ Only two keys are required. `N8N_API_KEY` and `N8N_BASE_URL` are optional placeh
 
 ## What the bot asks
 
+Image generation uses a submit/collect queue: independent prompts are submitted about five seconds apart, then results are collected together. Dependent scenes wait for their actual character/background references, with saved tags/attachments reused for consistency. Provider limits and submission confirmation still apply. See [batch submission](docs/batch-submission.md).
+
 - **Your script or a new story?** Your script keeps its wording: no duration question, estimate or word-count gate. For a new story, choose duration, then select one of two complete script options.
 - **Scene-image gallery:** receive numbered scene images only. Reply **Regenerate 1, 3, 6** to replace those openings, or **Continue** to animate.
 
