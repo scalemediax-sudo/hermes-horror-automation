@@ -10,7 +10,19 @@ sys.path.insert(0,str(ROOT))
 from studio import core as c
 
 
-def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
+def run(command,project,asset=None,receipt=None,revision=1,evidence=None,now=None,max_pending=3):
+    from runtime.operation_store import lock
+    path=Path(project)
+    if not path.is_absolute():path=ROOT/path
+    if path.is_dir():path=path/'plan.json'
+    path,_,_=c.project(path)
+    with lock(path.parent):
+        return _run_unlocked(command,path,asset,receipt,revision,evidence,now,max_pending)
+
+
+def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=None,now=None,max_pending=3):
+    stamp=time.time() if now is None else now
+    c.need(type(max_pending) is int and 1<=max_pending<=3,'Local pending cap must be between one and three')
     path=Path(project)
     if not path.is_absolute():path=ROOT/path
     if path.is_dir():path=path/'plan.json'
@@ -44,7 +56,7 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
            len(dependency_hashes(key))!=len(tasks[key]) or jobs[key].get('dependencies',{})!=dependency_hashes(key) or
            jobs[key].get('prompt_sha256')!=c.plan_hash(compiled['images'][key])]
     c.need(not any(jobs[key]['plan_sha256']!=current for key in pending),'Reconcile old-plan pending jobs before changing the submission plan')
-    delay=max(0,5-(time.time()-ledger.get('last_submit',0)))
+    delay=max(0,5-(stamp-ledger.get('last_submit',0)))
     eligible=[key for key,deps in tasks.items() if not exists(key) and key not in jobs and all(exists(dep) for dep in deps)]
     # Original manual process: character wave, empty-background wave, openings.
     missing_characters={a['id'] for a in plan['characters'] if not exists(a['id'])}
@@ -53,10 +65,10 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
     elif missing_backgrounds:eligible=[key for key in eligible if key in missing_backgrounds]
     attachments=ledger.setdefault('attachments',{})
     if command in ('status','next'):
-        can_submit=bool(eligible and not uncertain and not stale and len(pending)<3)
+        can_submit=bool(eligible and not uncertain and not stale and len(pending)<max_pending)
         next_key=eligible[0] if can_submit else None
         return {'eligible':eligible,'pending':pending,'unconfirmed':uncertain,'stale_references':stale,'wait_seconds':round(delay,2),
-                'next':'Reconcile unconfirmed/stale submission' if uncertain or stale else ('Collect pending results' if len(pending)>=3 or not eligible else 'Submit next ready image after wait_seconds'),
+                'next':'Reconcile unconfirmed/stale submission' if uncertain or stale else ('Collect pending results' if len(pending)>=max_pending or not eligible else 'Submit next ready image after wait_seconds'),
                 'work_packet':{'asset':next_key,**compiled['images'][next_key]} if next_key else None,
                 'do_not_wait_for_completion':can_submit,
                 'note':'Queue readiness is not proof that the provider permits another job. Respect the actual UI capacity.'}
@@ -71,21 +83,21 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
             c.text(item.get('provider_asset_id'),'Actual saved Flow ingredient/media ID')
             c.text(item.get('resolved_label'),'Observed resolved tag/chip/attachment label')
         attachments[asset]={'references':proof['references'],'dependencies':dependency_hashes(asset),
-                            'prompt_sha256':c.plan_hash(compiled['images'][asset]),'verified_at':time.time()}
+                            'prompt_sha256':c.plan_hash(compiled['images'][asset]),'verified_at':stamp}
     elif command=='reserve':
         c.need(not uncertain,'Do not submit another image while the previous submission is unconfirmed')
         c.need(not stale,'Reconcile pending images whose input references changed')
-        c.need(len(pending)<3,'Collect pending results before exceeding the three-job window')
+        c.need(len(pending)<max_pending,'Collect pending results before exceeding the local job window')
         c.need(delay==0,'Wait at least five seconds between submissions')
         c.need(asset in eligible,'Asset already submitted/generated, or references not ready')
         if tasks[asset]:
             proof=attachments.get(asset,{})
-            c.need(proof.get('dependencies')==dependency_hashes(asset) and proof.get('prompt_sha256')==c.plan_hash(compiled['images'][asset]) and 0<=time.time()-proof.get('verified_at',0)<=120,
+            c.need(proof.get('dependencies')==dependency_hashes(asset) and proof.get('prompt_sha256')==c.plan_hash(compiled['images'][asset]) and 0<=stamp-proof.get('verified_at',0)<=120,
                    'Verify this composer\'s actual saved reference tags/attachments and record attachments immediately before submit')
             attachments.pop(asset,None)
         jobs[asset]={'status':'submitting','plan_sha256':current,'dependencies':dependency_hashes(asset),
                      'prompt_sha256':c.plan_hash(compiled['images'][asset]),'at':c.now()}
-        ledger['last_submit']=time.time()
+        ledger['last_submit']=stamp
     elif command=='accepted':
         c.need(jobs.get(asset,{}).get('status')=='submitting','Reserve this asset before submitting')
         c.text(receipt,'Observed provider job ID or distinct queue-card ID')
@@ -93,7 +105,7 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
         c.need(not any(j.get('receipt')==receipt for key,j in jobs.items() if key!=asset),'Receipt already belongs to another asset')
         jobs[asset].update(status='accepted',receipt=receipt)
         # Start the spacing interval at observed acceptance, not at an earlier failed click.
-        ledger['last_submit']=time.time()
+        ledger['last_submit']=stamp
     elif command=='failed':
         c.need(jobs.get(asset,{}).get('status') in ('submitting','accepted'),'Only pending jobs can be archived as failed')
         c.text(evidence,'Observed explicit rejection/failure, or completed result invalidated by changed references')
