@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT))
 from runtime.settings import LOCAL, read_env, write_env
 
 
-def run(args, cwd=None):
-    result = subprocess.run([str(a) for a in args], cwd=cwd)
+def run(args, cwd=None, env=None):
+    result = subprocess.run([str(a) for a in args], cwd=cwd, env=env)
     if result.returncode:
         raise RuntimeError('Dependency command failed. Resolve its installer message and rerun onboarding.')
 
@@ -40,26 +40,29 @@ def install():
         raise RuntimeError('Missing prerequisite. Run onboard.ps1 to install the missing tools.')
     pins = json.loads((ROOT/'versions.json').read_text())
     source, python, home = paths()
+    from runtime.bootstrap_tls import dependency_environment
+    download_env=dependency_environment(source/'venv',LOCAL)
     source.parent.mkdir(parents=True, exist_ok=True)
     if not source.exists():
-        run(['git','clone','--filter=blob:none','--no-checkout',pins['hermes_repository'],source])
-        run(['git','checkout','--detach',pins['hermes_commit']], cwd=source)
+        run(['git','clone','--filter=blob:none','--no-checkout',pins['hermes_repository'],source],env=download_env)
+        run(['git','checkout','--detach',pins['hermes_commit']], cwd=source,env=download_env)
     else:
         revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()
         if revision != pins['hermes_commit']:
             raise RuntimeError('Existing private runtime has a different revision. Do not overwrite it; review versions.json and migrate explicitly.')
     if not python.exists():
         venv.EnvBuilder(with_pip=True).create(source/'venv')
+    download_env=dependency_environment(source/'venv',LOCAL)
     marker = LOCAL/'dependencies-installed.json'
     desired = {'hermes_commit':pins['hermes_commit'],'playwright_mcp':pins['playwright_mcp'],'installer_revision':1}
     if not marker.exists() or json.loads(marker.read_text()) != desired:
         run([python,'-m','pip','install','-e',str(source)+'[mcp]',
-             'python-telegram-bot[webhooks]==22.6','pywin32==311'])
+             'python-telegram-bot[webhooks]==22.6','pywin32==311'],env=download_env)
         npm_cli = Path(shutil.which('npm')).parent/'node_modules/npm/bin/npm-cli.js'
         if not npm_cli.is_file():
             raise RuntimeError('npm CLI script not found beside Node. Install official Node.js LTS and rerun.')
         run([shutil.which('node'),npm_cli,'install','--prefix',str(LOCAL/'tools'),
-             '@playwright/mcp@'+pins['playwright_mcp'],'--no-audit','--no-fund'])
+             '@playwright/mcp@'+pins['playwright_mcp'],'--no-audit','--no-fund'],env=download_env)
         marker.write_text(json.dumps(desired,indent=2)+'\n')
     run([python,ROOT/'runtime/manage.py','configure'])
     print('Hermes dependencies and isolated profile installed. Continue the onboarding steps in docs/onboarding.md.')
