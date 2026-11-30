@@ -201,7 +201,8 @@ def main():
             count = json.loads(c.execute([c.binary('ffprobe'), '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'json', args.file]).stdout)
             c.need(count['streams'][0].get('nb_read_frames') == '1', 'Opening/reference asset must be one still frame, not an animation')
             provenance={'status':'unverified'}
-            ledger_file=path.parent/'submission-queue.json'
+            from runtime.operation_store import queue_file, active_revision
+            ledger_file=queue_file(path.parent,active_revision(path.parent))
             controller_asset=ledger_file.exists() and c.read(ledger_file).get('jobs',{}).get(args.id,{}).get('controller') is True
             c.need(not controller_asset or args.evidence,'Controller assets require --evidence with original download and current visual inspection')
             if args.evidence:
@@ -211,6 +212,11 @@ def main():
                 packet=compiled['images'][args.id]
                 expected={'asset_id':args.id,'prompt_sha256':c.plan_hash(packet),
                           'dependencies':{key:state['assets'][key]['sha256'] for key in packet.get('references',[])}}
+                if controller_asset:
+                    job=c.read(ledger_file)['jobs'][args.id]
+                    context=c.read(path.parent/'browser-context.json')
+                    c.need(job.get('status')=='accepted' and job.get('provider_media_id'),'Inspect the accepted job and bind its output before importing')
+                    expected.update(provider_project_id=context['project_id'],submission_receipt=job['receipt'],provider_media_id=job['provider_media_id'])
                 proof=verify_asset(Path(args.file),expected,c.read(args.evidence))
                 c.need(proof['ready'],'; '.join(proof['errors']))
                 provenance=proof['provenance']

@@ -10,15 +10,15 @@ def check_plan(plan: dict, semantic_review: dict | None = None) -> dict:
     errors, issues, pending = [], [], []
     try:
         c.validate(plan)
-    except (ValueError, TypeError, KeyError) as error:
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
         errors.append(str(error))
-    report = semantic_review or {}
+    report = semantic_review if isinstance(semantic_review,dict) else {}
     if report.get('plan_sha256') != c.plan_hash(plan):
         pending.append('Supply a semantic review bound to the current plan_sha256.')
     else:
         rows = report.get('scenes', [])
         expected = [s['scene'] for s in plan.get('scenes', [])]
-        if not isinstance(rows, list) or [r.get('scene') for r in rows if isinstance(r, dict)] != expected:
+        if not isinstance(rows, list) or not all(isinstance(r,dict) for r in rows) or [r.get('scene') for r in rows] != expected:
             pending.append('Review each scene exactly once, in locked order.')
         else:
             for row in rows:

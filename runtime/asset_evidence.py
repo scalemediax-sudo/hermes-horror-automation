@@ -20,6 +20,8 @@ def verify_asset(file: Path, expected: dict, observed: dict) -> dict:
         errors.append('A confirmed original browser download is required; screenshots are diagnostics only.')
     for key in ('provider_project_id','provider_media_id'):
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,200}',str(observed.get(key,''))): errors.append('Missing or unsafe provider identity.')
+    for key in ('provider_project_id','provider_media_id','submission_receipt'):
+        if key in expected and observed.get(key)!=expected[key]:errors.append('Provider project, submission or selected output does not match the bound job.')
     if observed.get('prompt_sha256')!=expected.get('prompt_sha256') or observed.get('dependencies')!=expected.get('dependencies'):
         errors.append('Prompt or reference hashes do not match this asset.')
     inspection=observed.get('inspection') or {}
@@ -30,6 +32,7 @@ def verify_asset(file: Path, expected: dict, observed: dict) -> dict:
     provenance={'status':'verified-original' if not errors else 'unverified','sha256':digest,
                 'provider_project_id':observed.get('provider_project_id') if not errors else None,
                 'provider_media_id':observed.get('provider_media_id') if not errors else None,
+                'submission_receipt':observed.get('submission_receipt') if not errors else None,
                 'prompt_sha256':expected.get('prompt_sha256'),'dependencies':expected.get('dependencies'),
                 'dimensions':dimensions,'inspection_basis':'explicit agent/user visual attestation; not automatic image recognition'}
     return {'ready':not errors,'errors':errors,'sha256':digest,'provenance':provenance}

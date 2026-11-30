@@ -13,16 +13,18 @@ OBSERVE = r'''() => {
       unobstructed:!!hit && (e===hit || e.contains(hit)),rect:[r.x,r.y,r.width,r.height]};
   });
   const prompts=Array.from(document.querySelectorAll('textarea,[contenteditable="true"],[role="textbox"]')).filter(visible);
-  const jobs=Array.from(document.querySelectorAll('[data-job-id],[data-generation-id],[data-media-id]')).map(e=>({
-    id:e.getAttribute('data-job-id')||e.getAttribute('data-generation-id')||e.getAttribute('data-media-id'),
-    status:e.getAttribute('data-status')||'observed'}));
+  const jobs=Array.from(document.querySelectorAll('[data-job-id],[data-generation-id]')).map(e=>({
+    id:e.getAttribute('data-job-id')||e.getAttribute('data-generation-id'),kind:'job',
+    prompt:e.getAttribute('data-prompt'),prompt_sha256:e.getAttribute('data-prompt-sha256'),
+    media_id:e.getAttribute('data-media-id'),status:e.getAttribute('data-status')||'observed'}));
   const attachments=Array.from(document.querySelectorAll('[data-ingredient-id],[data-attachment-id]')).filter(visible).map(e=>({
     id:e.getAttribute('data-ingredient-id')||e.getAttribute('data-attachment-id'),label:label(e).trim()}));
-  return {horrorFlowObservation:true,project_id:(location.pathname.match(/\/project\/([a-zA-Z0-9-]+)/)||[])[1]||null,
+  const selected=Array.from(document.querySelectorAll('[role="dialog"] [data-media-id]')).filter(visible);
+  return {horrorFlowObservation:true,origin:location.origin,project_id:(location.pathname.match(/\/project\/([a-zA-Z0-9-]+)/)||[])[1]||null,
     visible:document.visibilityState==='visible',focused:document.hasFocus(),
     prompt:prompts.length===1?(prompts[0].value??prompts[0].innerText):null,
     jobs,attachments,controls,alerts:Array.from(document.querySelectorAll('[role="alert"]')).map(e=>label(e).slice(0,240)),
-    viewport:[innerWidth,innerHeight]};
+    selected_media_id:selected.length===1?selected[0].getAttribute('data-media-id'):null,viewport:[innerWidth,innerHeight]};
 }'''
 
 LABELS = {'create_project': ('New project',), 'submit_image': ('Start generation', 'Generate'),
@@ -55,6 +57,28 @@ async def observe(port, request):
     return value
 
 
+def intended_context(observation, request):
+    if observation.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google'):
+        return False
+    if not observation.get('visible') or not observation.get('focused'):
+        return False
+    if request.get('project_id') and observation.get('project_id')!=request['project_id']:
+        return False
+    if request['operation']=='submit_image':
+        return observation.get('prompt')==request.get('prompt') and {x['id'] for x in observation.get('attachments',[])}==set(request.get('dependencies',{}))
+    if request['operation']=='download_original':
+        return bool(request.get('media_id')) and observation.get('selected_media_id')==request['media_id']
+    return True
+
+
+def correlated_job(job, request):
+    if job.get('kind')!='job':return False
+    prompt=job.get('prompt');digest=job.get('prompt_sha256')
+    if prompt is not None and prompt!=request.get('prompt'):return False
+    if digest is not None and digest!=request.get('prompt_sha256'):return False
+    return bool((prompt and prompt==request.get('prompt')) or (digest and digest==request.get('prompt_sha256')))
+
+
 def refs(snapshot, role, labels=None):
     found = []
     for line in snapshot.splitlines():
@@ -84,11 +108,13 @@ def target(observation, request):
 
 
 def safe_context(observation):
-    return {k: observation.get(k) for k in ('observation_id', 'project_id', 'visible', 'focused', 'viewport')}
+    return {k: observation.get(k) for k in ('observation_id', 'origin', 'project_id', 'visible', 'focused', 'viewport')}
 
 
 async def prepare(port, request):
     before = await observe(port, request)
+    if before.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google'):
+        raise ValueError('Select the intended Flow origin; no input attempted.')
     if not before['visible'] or not before['focused']:
         raise ValueError('Restore and focus the selected existing browser window; no input attempted.')
     if request.get('project_id') and before['project_id'] != request['project_id']:
@@ -107,14 +133,18 @@ async def prepare(port, request):
         if result.get('error') or result.get('isError'):
             raise ValueError('Prompt entry failed; inspect composer before submitting.')
         before = await observe(port, request)
-        if before['prompt'] != request['prompt'] or {x['id'] for x in before['attachments']} != set(expected):
+        if not intended_context(before, request):
             raise ValueError('Entered prompt or actual saved ingredients changed during preparation.')
+    if request['operation']=='download_original' and not intended_context(before,request):
+        raise ValueError('Open the exact selected media output before downloading.')
     return before
 
 
 async def verify(port, request, before):
     after = await observe(port, request)
     evidence = safe_context(after)
+    if after.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google'):
+        return {'status':'unknown','evidence':evidence,'blocker':'Browser left the intended Flow origin.'}
     operation = request['operation']
     if operation == 'create_project':
         if after['project_id'] and after['project_id'] != before['project_id']:
@@ -123,15 +153,28 @@ async def verify(port, request, before):
         return {'status': 'unknown', 'evidence': evidence, 'blocker': 'Project changed during operation.'}
     elif operation == 'submit_image':
         previous = {j['id'] for j in before['jobs']}
-        new = [j for j in after['jobs'] if j['id'] not in previous]
+        new = [j for j in after['jobs'] if j['id'] not in previous and correlated_job(j,request)]
         if len(new) == 1:
-            return {'status': 'confirmed', 'evidence': {**evidence, 'receipt': new[0]['id'], 'job_status': new[0]['status']}}
+            return {'status': 'confirmed', 'evidence': {**evidence, 'receipt': new[0]['id'], 'job_status': new[0]['status'],'media_id':new[0].get('media_id')}}
     elif operation == 'inspect_job':
         matches = [j for j in after['jobs'] if j['id'] == request.get('receipt')]
         if len(matches) == 1:
-            return {'status': 'confirmed', 'evidence': {**evidence, 'receipt': matches[0]['id'], 'job_status': matches[0]['status']}}
+            return {'status': 'confirmed', 'evidence': {**evidence, 'receipt': matches[0]['id'], 'job_status': matches[0]['status'],'media_id':matches[0].get('media_id')}}
     elif operation == 'select_ingredient':
         if request.get('ingredient_id') in {a['id'] for a in after['attachments']}:
             return {'status': 'confirmed', 'evidence': {**evidence, 'ingredient_id': request['ingredient_id']}}
     # Downloads need a file event and inspected original file, not an inferred DOM change.
     return {'status': 'unknown', 'evidence': evidence, 'blocker': 'Result not confirmed. Reconcile before another activation.'}
+
+
+def downloaded_file(result, request, before):
+    """Pinned MCP emits this event only after download-finish. No cookie-based fetch."""
+    from pathlib import Path
+    from studio import core as c
+    from runtime.media_files import validate_image_download
+    matches=re.findall(r'^- Downloaded file [^\r\n]+ to "([^"\r\n]+)"$',text_result(result),re.M)
+    if len(matches)!=1 or not intended_context(before,request):return None
+    file=Path(matches[0])
+    if not file.is_absolute() or not file.is_file():return None
+    validate_image_download(file)
+    return {'file':str(file),'sha256':c.digest(file),'media_id':request['media_id'],'project_id':request['project_id'],'download_event':True}

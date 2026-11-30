@@ -10,13 +10,14 @@ sys.path.insert(0,str(ROOT))
 from studio import core as c
 
 
-def run(command,project,asset=None,receipt=None,revision=1,evidence=None,now=None,max_pending=3):
-    from runtime.operation_store import lock
+def run(command,project,asset=None,receipt=None,revision=None,evidence=None,now=None,max_pending=3):
+    from runtime.operation_store import lock, active_revision
     path=Path(project)
     if not path.is_absolute():path=ROOT/path
     if path.is_dir():path=path/'plan.json'
     path,_,_=c.project(path)
     with lock(path.parent):
+        if revision is None:revision=active_revision(path.parent)
         return _run_unlocked(command,path,asset,receipt,revision,evidence,now,max_pending)
 
 
@@ -128,7 +129,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command',choices=['status','next','attachments','reserve','accepted','complete','failed'])
     parser.add_argument('--project',required=True);parser.add_argument('--asset');parser.add_argument('--receipt')
-    parser.add_argument('--revision',type=int,default=1)
+    parser.add_argument('--revision',type=int,default=None)
     parser.add_argument('--evidence')
     try:print(json.dumps(run(**vars(parser.parse_args())),ensure_ascii=False,indent=2))
     except (RuntimeError,ValueError,KeyError,OSError) as error:

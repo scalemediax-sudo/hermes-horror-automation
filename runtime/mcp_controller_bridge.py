@@ -39,8 +39,7 @@ def register(source_root: Path) -> dict:
     missing=[name for name in sorted(REQUIRED) if not registry.get_toolset_for_tool('mcp_playwright_browser_'+name)]
     if mcp is None or missing or not getattr(mcp,'_servers',{}).get('playwright'):
         return {'available':False,'missing_browser_tools':missing,'reason':'Existing selected-profile MCP connection required.'}
-    if registry.get_toolset_for_tool('horror_flow_advance'):
-        return {'available':True,'registered':False}
+    already=bool(registry.get_toolset_for_tool('horror_flow_advance'))
 
     def handler(args,**kwargs):
         from runtime.flow_controller import advance
@@ -50,8 +49,24 @@ def register(source_root: Path) -> dict:
             result={'schema':'adaptive.v1','state':'needs_observation','blocker':'Controller interrupted; reconcile saved reservations before another submission.'}
         return json.dumps(result,ensure_ascii=False)
 
-    registry.register(name='horror_flow_advance',toolset='mcp-playwright',schema={
+    if not already:registry.register(name='horror_flow_advance',toolset='mcp-playwright',schema={
         'name':'horror_flow_advance','description':'Advance approved Flow image jobs using the existing browser; reconcile uncertain submissions before retries.',
         'parameters':{'type':'object','properties':{'project':{'type':'string'}},'required':['project'],'additionalProperties':False}},
         handler=handler,is_async=False)
-    return {'available':True,'registered':True}
+    def operation_handler(args,**kwargs):
+        from runtime.flow_controller import operate
+        try:
+            result=mcp._run_on_mcp_loop(lambda:operate(args['project'],args['request'],ExistingPort(mcp)),timeout=120)
+        except (Exception,asyncio.CancelledError):
+            result={'schema':'adaptive.v1','state':'needs_observation','blocker':'Helper interrupted; inspect the saved intent before another activation.'}
+        return json.dumps(result,ensure_ascii=False)
+    if not registry.get_toolset_for_tool('horror_browser_operation'):
+        registry.register(name='horror_browser_operation',toolset='mcp-playwright',schema={
+            'name':'horror_browser_operation','description':'Run a verified non-generation Flow helper in the existing browser: create project, select saved ingredient, inspect job or download selected original.',
+            'parameters':{'type':'object','properties':{'project':{'type':'string'},'request':{'type':'object','properties':{
+                'operation':{'type':'string','enum':['create_project','select_ingredient','inspect_job','download_original']},
+                'asset_id':{'type':'string'},'ingredient_label':{'type':'string'},
+                'mapping':{'type':'object','properties':{'label':{'type':'string'},'observation_id':{'type':'string'}},'required':['label','observation_id'],'additionalProperties':False}},
+                'required':['operation'],'additionalProperties':False}},'required':['project','request'],'additionalProperties':False}},
+            handler=operation_handler,is_async=False)
+    return {'available':True,'registered':not already}

@@ -43,7 +43,8 @@ class Controller(unittest.IsolatedAsyncioTestCase):
     async def test_reconcile_requires_unique_new_receipt(self):
         port = FlowPort(timeout=True, accepted=False)
         await advance(str(self.path), port, now=100)
-        result = reconcile(str(self.path), {'project_id': 'p1', 'jobs': [{'id': 'new-job', 'status': 'pending'}]})
+        prompt=c.read(self.path.parent/'visual-prompts.json')['images']['CHAR-01-MEERA']['prompt']
+        result = reconcile(str(self.path), {'origin':'https://flow.google.com','project_id': 'p1', 'jobs': [{'id': 'new-job', 'kind':'job','prompt':prompt, 'status': 'pending'}]})
         self.assertEqual('progress', result['state'])
         self.assertEqual('new-job', c.read(self.path.parent/'submission-queue.json')['jobs']['CHAR-01-MEERA']['receipt'])
 
@@ -100,4 +101,4 @@ class Bridge(unittest.TestCase):
             self.assertTrue(register(Path('.'))['available']); register(Path('.'))
             result = json.loads(registry.tools['horror_flow_advance']['handler']({'project':'projects/a/plan.json'}))
         self.assertEqual('progress',result['state'])
-        self.assertEqual(8,len(registry.tools))
+        self.assertEqual(9,len(registry.tools))

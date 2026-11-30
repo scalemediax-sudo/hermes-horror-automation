@@ -20,7 +20,7 @@ class FlowPort:
         if name == 'browser_evaluate':
             if 'elementFromPoint' in arguments['function'] and 'horrorHitTest' in arguments['function']:
                 return {'content': [{'type': 'text', 'text': json.dumps({'horrorHitTest': True, 'ok': True})}]}
-            value = {'horrorFlowObservation': True, 'project_id': 'p1', 'visible': not self.hidden,
+            value = {'horrorFlowObservation': True, 'origin':'https://flow.google.com', 'project_id': 'p1', 'visible': not self.hidden,
                      'focused': True, 'prompt': self.text, 'jobs': self.jobs,
                      'attachments': [], 'alerts': [], 'viewport': [1280, 720],
                      'controls': [{'label': 'Start generation', 'enabled': True, 'visible': True, 'unobstructed': True, 'rect': [1100,600,50,50]}]}
@@ -30,7 +30,7 @@ class FlowPort:
         if name == 'browser_take_screenshot': return {'content': [{'type': 'image', 'data': 'fixture-only', 'mimeType': 'image/png'}]}
         if name in ('browser_click', 'browser_mouse_click_xy'):
             self.inputs.append((name, arguments))
-            if self.accepted: self.jobs = [{'id': 'job-1', 'status': 'pending'}]
+            if self.accepted: self.jobs = [{'id': 'job-1', 'kind':'job', 'prompt':self.text, 'status': 'pending'}]
             if self.timeout:
                 return {'error': 'Timeout waiting for visible, enabled and stable', 'input_not_attempted': self.no_input}
             return {}
@@ -73,7 +73,7 @@ class BrowserOperations(unittest.IsolatedAsyncioTestCase):
     async def test_proven_no_input_allows_one_verified_mouse_fallback(self):
         port = FlowPort(timeout=True, accepted=False, no_input=True)
         result = await execute_operation(port, request())
-        self.assertEqual('unknown', result['status'])
+        self.assertEqual('blocked', result['status'])  # Both input attempts explicitly proved unexecuted.
         self.assertEqual(1, sum(n == 'browser_mouse_click_xy' for n,a in port.inputs))
         self.assertTrue(any(n == 'browser_take_screenshot' for n,a in port.calls))
 
