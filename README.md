@@ -1,13 +1,13 @@
 # Hermes Horror Automation
 
-A Windows toolkit and Hermes skill for creating Hindi horror videos through your existing Chrome session, controlled from Telegram. NVIDIA runs the agent; Google Flow creates references and scene images; Vibes animates; Google AI Studio or ElevenLabs produces speech; FFmpeg assembles the selected clips and your intro.
+A Windows toolkit and Hermes skill for creating Hindi horror videos through your selected existing browser session, controlled from Telegram. NVIDIA runs the agent; Google Flow creates references and scene images; Vibes animates; Google AI Studio or ElevenLabs produces speech; FFmpeg assembles the selected clips and your intro.
 
 ## Start here
 
 1. Clone this repository and open its folder in **Codex, Claude Code, Antigravity**, or another coding agent with local terminal/computer access. All use the same onboarding and Hermes workflow; see [host compatibility](docs/agent-compatibility.md).
 2. Type **onboarding**. Codex reads [AGENTS.md](AGENTS.md), Claude Code reads [CLAUDE.md](CLAUDE.md), and Antigravity reads [GEMINI.md](GEMINI.md). They route to the same [onboarding checklist](docs/onboarding.md), install the pinned Hermes runtime and missing Windows tools, and prepare your private configuration.
 3. Fill **NVIDIA_API_KEY** and **TELEGRAM_BOT_TOKEN** in `.env`, copied from `.env.example`. Use your own new bot from BotFather. Never paste keys into a chat or commit `.env`.
-4. Complete the one-time Telegram owner link, Chrome extension consent, and provider sign-ins. Pick your existing Chrome profile. Supply your reusable 5–6 second intro with audio and choose your audio provider/voice.
+4. Onboarding detects your installed browsers and asks **Which browser should I use?**, then lets you select a profile in that browser. Chrome and Edge are supported; other detected browsers are clearly flagged. Complete the one-time Telegram owner link, extension consent, and provider sign-ins. Supply your reusable 5–6 second intro with audio and choose your audio provider/voice. Browser/profile choices are saved for future runs.
 5. Run `./start.ps1` in PowerShell. Message your bot **start automation**.
 
 Manual setup entry point: `./onboard.ps1`. It can be rerun after interrupted downloads. Installer/license, extension and account screens may require you to act. A Git clone cannot grant browser permissions or log into your accounts. On machines restricting PowerShell scripts, follow your organization's script policy; the Python entry point is `python setup/onboard.py install` after prerequisites are installed.

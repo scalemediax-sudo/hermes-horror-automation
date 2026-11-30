@@ -6,6 +6,9 @@ run `onboard.ps1` from this folder. It is a Windows-first installation. Cloning
 does not execute code or grant browser permissions. Use your actual native
 computer/browser tools for extension setup and provider sign-ins. Ask only for
 missing credentials/assets/preferences and unavoidable browser/OS actions.
+Before configuring browser access, detect installed browsers, ask which one to
+use, then choose a profile within it. Save the choice; never silently substitute
+another browser or reuse an extension token from a different browser/profile.
 
 Do not modify another Hermes installation or profile. This clone owns its
 ignored `.local/` runtime and student profile. Manual secrets belong in `.env`.

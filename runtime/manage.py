@@ -20,17 +20,9 @@ def locations():
     return source, source/'venv', LOCAL/'hermes-home'
 
 
-def chrome_profiles(user_data=None):
-    user_data = Path(user_data or Path(os.environ.get('LOCALAPPDATA',''))/'Google/Chrome/User Data')
-    state = user_data/'Local State'
-    if not state.exists(): return []
-    values = json.loads(state.read_text(encoding='utf-8')).get('profile',{}).get('info_cache',{})
-    # Only names/directories; never cookies, account tokens or browser content.
-    return [{'directory':key,'name':value.get('name',key)} for key,value in values.items()]
-
-
-def configure(profile=None):
+def configure(profile=None, browser=None):
     import yaml
+    from runtime import browsers
     source, venv, home = locations()
     home.mkdir(parents=True, exist_ok=True)
     if not (ROOT/'.env').exists(): shutil.copy2(ROOT/'.env.example',ROOT/'.env')
@@ -38,16 +30,32 @@ def configure(profile=None):
     missing = [k for k in ['NVIDIA_API_KEY','TELEGRAM_BOT_TOKEN'] if not secrets.get(k)]
     if missing:
         raise RuntimeError('Fill '+', '.join(missing)+' in the local .env, then rerun onboarding. Do not paste secrets into chat.')
-    profiles = chrome_profiles()
     old_path = home/'config.yaml'
     old = yaml.safe_load(old_path.read_text()) or {} if old_path.exists() else {}
-    chosen = profile or secrets.get('CHROME_PROFILE_DIRECTORY') or old.get('student',{}).get('chrome_profile')
+    student=old.get('student',{})
+    installed=browsers.discover()
+    selected=browser or secrets.get('BROWSER') or student.get('browser')
+    if not selected and student.get('chrome_profile'):selected='chrome'  # Explicit choice from the earlier Chrome-only release.
+    if not selected:
+        print(json.dumps({'installed_browsers':installed,'count':len(installed)},ensure_ascii=False,indent=2))
+        raise RuntimeError('Ask which browser to use, then rerun configure --browser ID. Do not select one without the student choice.')
+    info=next((item for item in installed if item['id']==selected),None)
+    if not info:raise RuntimeError('Selected browser is not installed. Ask the student to choose from the detected list; do not switch silently.')
+    if not info['supported']:raise RuntimeError(info['reason'])
+    profiles = browsers.profiles(info)
+    prior_browser=student.get('browser') or ('chrome' if student.get('chrome_profile') else None)
+    prior_profile=student.get('browser_profile') or student.get('chrome_profile')
+    saved_profile=prior_profile if prior_browser==selected else None
+    env_profile=secrets.get('BROWSER_PROFILE_DIRECTORY') if secrets.get('BROWSER')==selected and (not prior_browser or prior_browser==selected) else None
+    chosen = profile or env_profile or (secrets.get('CHROME_PROFILE_DIRECTORY') if selected=='chrome' else None) or saved_profile
     if not chosen and len(profiles)==1: chosen=profiles[0]['directory']
     if not chosen:
-        print(json.dumps({'existing_chrome_profiles':profiles},ensure_ascii=False,indent=2))
-        raise RuntimeError('Choose the existing Chrome profile by name, then rerun configure --profile DIRECTORY. No new profile will be created.')
+        print(json.dumps({'browser':info['name'],'existing_profiles':profiles},ensure_ascii=False,indent=2))
+        raise RuntimeError('Choose an existing profile in this browser, then rerun configure --browser ID --profile DIRECTORY. If none exists, open that browser normally once. No new automation profile will be created.')
     if chosen not in {p['directory'] for p in profiles}:
-        raise RuntimeError('Selected Chrome profile is not in the current Chrome profile list.')
+        raise RuntimeError('Selected profile is not in this browser. Choose from its detected profiles.')
+    changed=bool(prior_browser and (prior_browser!=selected or prior_profile!=chosen))
+    if changed and live_process(home):raise RuntimeError('Stop this clone\'s gateway before changing its browser/profile. The running connection was not changed.')
     node = shutil.which('node')
     mcp = LOCAL/'tools/node_modules/@playwright/mcp/cli.js'
     if not node or not mcp.is_file(): raise RuntimeError('Playwright MCP is missing. Rerun onboard.ps1.')
@@ -57,7 +65,10 @@ def configure(profile=None):
     # Preserve profile-local owner binding and the authorized extension token.
     copied = {k:v for k,v in secrets.items() if v and k in ['NVIDIA_API_KEY','TELEGRAM_BOT_TOKEN','N8N_API_KEY','N8N_BASE_URL','MAX_REPLACEMENT_BATCHES']}
     old_env = read_env(home/'.env')
-    for key in ['TELEGRAM_ALLOWED_USERS','PLAYWRIGHT_MCP_EXTENSION_TOKEN']:
+    if changed:copied['PLAYWRIGHT_MCP_EXTENSION_TOKEN']=''
+    # Extension tokens are entered only in this private profile, never imported
+    # from root .env: a rerun after switching must not resurrect an old token.
+    for key in ['TELEGRAM_ALLOWED_USERS']:
         if not old_env.get(key) and secrets.get(key): copied[key]=secrets[key]
     copied['GATEWAY_ALLOW_ALL_USERS']='false'
     write_env(home/'.env',copied)
@@ -70,21 +81,27 @@ def configure(profile=None):
                            'telegram':['terminal','file','skills','process','vision','mcp-playwright']},
         agent={'max_turns':60,'disabled_toolsets':[]},
         compression={'enabled':True,'threshold':0.40,'target_ratio':0.15,'protect_last_n':8,'protect_first_n':0},
-        mcp_servers={'playwright':{'command':node,'args':[str(mcp),'--extension','--browser','chrome','--profile-dir-name',chosen,'--session-name','Horror Studio'],
+        mcp_servers={'playwright':{'command':node,'args':[str(mcp),'--extension','--browser',selected,'--profile-dir-name',chosen,'--session-name','Horror Studio'],
                     'env':{'PLAYWRIGHT_MCP_EXTENSION_TOKEN':'${PLAYWRIGHT_MCP_EXTENSION_TOKEN}'},'timeout':60,'connect_timeout':30}},
-        student={'workspace':str(ROOT),'chrome_profile':chosen})
+        student={'workspace':str(ROOT),'browser':selected,'browser_profile':chosen})
     old_path.write_text(yaml.safe_dump(config,sort_keys=False,allow_unicode=True),encoding='utf-8')
+    write_env(ROOT/'.env',{'BROWSER':selected,'BROWSER_PROFILE_DIRECTORY':chosen})
     from runtime.patches import apply
     apply(source)
     soul = ('You operate this student’s horror-video workflow. Read skills/horror-studio/SKILL.md for onboarding, start, continue or regeneration. '
             'The workspace is '+str(ROOT)+'. Native Windows may use Git Bash syntax; it is not Linux. '
-            'Use Playwright extension tools with the selected existing Chrome profile; no CDP/debug ports, cookie copying, custom WebSocket scripts or profile resets. '
+            'Use Playwright extension tools with the selected existing browser/profile; never switch browsers silently. No CDP/debug ports, cookie copying, custom WebSocket scripts or profile resets. '
             'Never print .env or secrets. No word-count/duration review and no per-shot approval. '
             'Only script intake/selection and scene gallery Continue/Regenerate are normal creative checkpoints. '
             'If a browser action fails, refresh snapshot once; if transport cooldown starts, stop repeated calls and checkpoint. '
             'Never claim a generation, download or visual/audio review happened without evidence. Resume saved projects without duplicating queued jobs.\n')
     (home/'SOUL.md').write_text(soul,encoding='utf-8')
-    print(json.dumps({'configured':True,'profile_home':str(home),'chrome_profile':chosen,'required_manual_keys':2,'credentials_printed':False}))
+    if changed:
+        studio_config=LOCAL/'config.json'
+        if studio_config.exists():
+            cfg=json.loads(studio_config.read_text(encoding='utf-8'));cfg['browser']={};cfg['voices']={}
+            studio_config.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print(json.dumps({'configured':True,'profile_home':str(home),'browser':info['name'],'browser_profile':chosen,'browser_reauthorization_required':changed,'required_manual_keys':2,'credentials_printed':False}))
 
 
 def configure_tls(home):
@@ -149,7 +166,7 @@ def health():
     except (OSError,ValueError): browser={}
     return {'gateway_alive':bool(p),'telegram':data.get('platforms',{}).get('telegram',{}).get('state','not-running'),
             'browser_runtime_ready':bool(p and browser.get('pid')==p.pid and browser.get('required_browser_tools')),
-            'chrome_profile_configured':(home/'config.yaml').exists(),
+            'browser_profile_configured':(home/'config.yaml').exists(),
             'ram_used_percent':psutil.virtual_memory().percent}
 
 
@@ -160,7 +177,7 @@ def start():
     if not values.get('TELEGRAM_ALLOWED_USERS','').isdigit():
         raise RuntimeError('Bind your Telegram owner first: run setup/onboard.py pair with the runtime Python.')
     if not values.get('PLAYWRIGHT_MCP_EXTENSION_TOKEN'):
-        raise RuntimeError('Complete official Playwright extension consent and save its token in the private profile .env first.')
+        raise RuntimeError('Complete official Playwright extension consent in the selected browser/profile and save its token in the private profile .env first.')
     p=live_process(home)
     if p:
         status=health()
@@ -200,11 +217,18 @@ def stop():
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['configure','start','stop','health','profiles']);parser.add_argument('--profile')
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=['configure','start','stop','health','profiles','browsers']);parser.add_argument('--profile');parser.add_argument('--browser')
     args=parser.parse_args()
     try:
-        if args.command=='configure':configure(args.profile)
-        elif args.command=='profiles':print(json.dumps(chrome_profiles(),ensure_ascii=False,indent=2))
+        if args.command=='configure':configure(args.profile,args.browser)
+        elif args.command in ('browsers','profiles'):
+            from runtime import browsers
+            found=browsers.discover()
+            if args.command=='browsers':print(json.dumps({'count':len(found),'browsers':found},ensure_ascii=False,indent=2))
+            else:
+                info=next((b for b in found if b['id']==args.browser),None)
+                if not info:raise RuntimeError('Run browsers, ask which one to use, then profiles --browser ID.')
+                print(json.dumps(browsers.profiles(info),ensure_ascii=False,indent=2))
         elif args.command=='start':start()
         elif args.command=='stop':stop()
         else:print(json.dumps(health(),indent=2))
