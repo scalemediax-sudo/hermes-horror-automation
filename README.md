@@ -20,6 +20,8 @@ Image generation uses a submit/collect queue: independent prompts are submitted 
 
 The [original Codex + Flow visual workflow](docs/original-workflow.md) and byte-preserved prompt templates are included. The prompt adapter restores the exact flat semi-realistic Indian 2D style, separates pre-action stills from motion, and gives the queue concrete prompts/reference tags. The queue requires current composer attachment evidence for scene openings.
 
+Save completed Flow assets through the selected signed-in browser's Download or Save image as. [Download recovery](docs/flow-downloads.md) explains authenticated images, source-dimension checks and why browser screenshots must not become character references.
+
 - **Your script or a new story?** Your script keeps its wording: no duration question, estimate or word-count gate. For a new story, choose duration, then select one of two complete script options.
 - **Scene-image gallery:** receive numbered scene images only. Reply **Regenerate 1, 3, 6** to replace those openings, or **Continue** to animate.
 

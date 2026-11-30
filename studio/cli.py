@@ -32,6 +32,7 @@ def parser():
             sp.add_argument('--scene', type=int, required=True); sp.add_argument('--batch', required=True)
         if name == 'asset':
             sp.add_argument('--id', required=True); sp.add_argument('--file', required=True); sp.add_argument('--source-url', required=True)
+            sp.add_argument('--source-width',type=int); sp.add_argument('--source-height',type=int)
         if name == 'choose-voice':
             sp.add_argument('--speaker', required=True); sp.add_argument('--provider', choices=c.PROVIDERS, required=True); sp.add_argument('--voice-id', required=True)
         if name in ('review-take', 'select', 'audio', 'motion-prompt'): sp.add_argument('--scene', type=int, required=True)
@@ -185,9 +186,17 @@ def main():
             c.need(args.id in ids, 'Unknown asset id')
             c.valid_url(args.source_url, 'flow')
             c.need(Path(args.file).suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp'), 'Reference/opening assets must be still PNG/JPG/WebP images')
+            from runtime.media_files import validate_image_download
+            validate_image_download(args.file)
             # Validate still image decoding through FFprobe, without retaining private source metadata.
             info = c.probe(args.file)
             c.need(any(s['codec_type'] == 'video' and s.get('width', 0) > 0 for s in info['streams']), 'Image file is not readable')
+            c.need((args.source_width is None)==(args.source_height is None),'Provide both original source dimensions together')
+            if args.source_width is not None:
+                c.need(args.source_width>0 and args.source_height>0,'Original source dimensions must be positive')
+                image=next(s for s in info['streams'] if s['codec_type']=='video')
+                c.need((image['width'],image['height'])==(args.source_width,args.source_height),
+                       'Downloaded dimensions differ from the observed original. Do not register a scaled preview, browser screenshot or guessed crop; save the original image.')
             count = json.loads(c.execute([c.binary('ffprobe'), '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'json', args.file]).stdout)
             c.need(count['streams'][0].get('nb_read_frames') == '1', 'Opening/reference asset must be one still frame, not an animation')
             item = c.import_file(path, args.file, 'assets', args.id)
