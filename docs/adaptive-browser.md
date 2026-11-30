@@ -1,5 +1,7 @@
 # Adaptive planning and browser controller
 
+Normal browser-element input is background-capable at the application-routing level: it no longer brings the controlled tab forward or rejects an unfocused document. See `docs/background-browser-diagnosis.md` for the reproduced cause, regression results and pending live verification. Coordinate/global-keyboard recovery still needs foreground focus and never activates it automatically. The earlier blanket hidden-window block in this document applies only to that recovery, not normal page-scoped actions.
+
 Current image policy: no agent visual-quality inspection/zoom after generation. Generate character references and empty backgrounds in dependency waves, submit independent eligible requests at least five seconds apart after acceptance, collect technical original-file/job evidence, then compose all scene openings. Send only the complete scene images in Telegram; the owner chooses Continue or Regenerate scene numbers. Appearance is decided there. This overrides historical visual-inspection requirements in this document; script planning checks and video-take reviews remain separate.
 
 A three-request Codex walkthrough has since completed; see `docs/demonstrated-flow-workflow.md` for exactly what was observed. It demonstrated the manual operating sequence and original downloads, not live execution by this controller. Current tile metadata differs from the initial controller assumptions, so automatic identity extraction still needs adjustment and verification before claiming end-to-end compatibility.

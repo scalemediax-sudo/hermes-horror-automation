@@ -60,8 +60,8 @@ async def observe(port, request):
 def intended_context(observation, request):
     if observation.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google'):
         return False
-    if not observation.get('visible') or not observation.get('focused'):
-        return False
+    # A background page may be hidden/unfocused while remaining the same
+    # controlled project. Screen-coordinate recovery checks focus separately.
     if request.get('project_id') and observation.get('project_id')!=request['project_id']:
         return False
     if request['operation']=='submit_image':
@@ -115,8 +115,6 @@ async def prepare(port, request):
     before = await observe(port, request)
     if before.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google'):
         raise ValueError('Select the intended Flow origin; no input attempted.')
-    if not before['visible'] or not before['focused']:
-        raise ValueError('Restore and focus the selected existing browser window; no input attempted.')
     if request.get('project_id') and before['project_id'] != request['project_id']:
         raise ValueError('Selected tab is not the intended project.')
     if request['operation'] == 'submit_image':

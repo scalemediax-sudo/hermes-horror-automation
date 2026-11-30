@@ -55,9 +55,10 @@ class BrowserOperations(unittest.IsolatedAsyncioTestCase):
         self.assertEqual('blocked', (await execute_operation(port, request()))['status'])
         self.assertFalse(any(n == 'browser_click' for n,a in port.inputs))
 
-    async def test_hidden_page_no_input(self):
+    async def test_hidden_page_accepts_element_input_without_foreground_recovery(self):
         port = FlowPort(hidden=True)
-        self.assertEqual('blocked', (await execute_operation(port, request()))['status']); self.assertEqual([], port.inputs)
+        self.assertEqual('confirmed', (await execute_operation(port, request()))['status'])
+        self.assertFalse(any(n=='browser_mouse_click_xy' for n,a in port.inputs))
 
     async def test_timeout_after_acceptance_never_repeats(self):
         port = FlowPort(timeout=True)

@@ -2,7 +2,7 @@
 import asyncio
 import json
 from pathlib import Path
-from runtime.browser_visibility import INPUT_TOOLS, ensure_visible
+from runtime.browser_visibility import ensure_input
 
 REQUIRED={'snapshot','click','type','evaluate','take_screenshot','mouse_click_xy','tabs'}
 
@@ -27,9 +27,8 @@ class ExistingPort:
             if code!=OBSERVE and not ('horrorHitTest:true' in code and 'document.elementFromPoint' in code):
                 raise ValueError('Unapproved browser evaluation.')
         async with server._rpc_lock:
-            if name in INPUT_TOOLS:
-                issue=await ensure_visible(server.session)
-                if issue: return {**issue,'input_not_attempted':True}
+            issue=await ensure_input(server.session,name,arguments)
+            if issue: return {**issue,'input_not_attempted':True}
             result=await server.session.call_tool(name,arguments=arguments)
             return result.model_dump() if hasattr(result,'model_dump') else result
 

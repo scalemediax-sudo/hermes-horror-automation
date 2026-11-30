@@ -1,5 +1,7 @@
 # Flow: recover from a locator click timeout
 
+Current focus policy: see `docs/background-browser-diagnosis.md`. Normal element actions and job monitoring no longer select/raise the tab or require document focus. Only pointer/global-keyboard fallback checks foreground visibility/focus, without activating the tab automatically. Historical activation instructions below are superseded for routine actions. If the user is working elsewhere, pause any necessary native/coordinate recovery rather than taking over the desktop.
+
 Scope: the normal browser click resolves the intended control but times out. The error alone does not prove a stability bug, disabled button, lost session or failed generation. Do not retry the same ref four times or keep increasing the timeout. This recovery uses supported browser mouse input, never evaluated `.click()`, `dispatchEvent`, force, internal provider APIs or changed page code.
 
 ## Check rendering before input

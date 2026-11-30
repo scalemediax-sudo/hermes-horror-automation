@@ -5,6 +5,12 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 # Hermes Horror Automation
 
+## Background browser operation
+
+Use the saved browser/profile and MCP-controlled project tab for element-based input. Do not repeatedly select/raise its tab or tell the user to keep Flow focused during normal clicks, fills, snapshots or job polling. MCP's controlled page is separate from the user's manually selected Chrome tab. Verify the intended site/project and current refs; if the controlled tab closes, navigates elsewhere or disappears, stop and rebind deliberately rather than using a neighboring page. Do not minimize/close Chrome to simulate background use; hidden-page rendering/provider behavior still needs live verification.
+
+Foreground-only mouse-coordinate/global-keyboard fallback and native file dialogs share the user's desktop. If those are necessary while the user works elsewhere, checkpoint and request a brief foreground step instead of stealing focus or issuing blind keyboard/mouse input. Do not convert an ambiguous submission into a second click. No evaluated/forced clicks, browser resets, new profiles or protection bypasses. This section supersedes historical all-input focus requirements below; it does not guarantee every provider supports hidden-page rendering.
+
 ## Image generation policy — user gallery decides appearance
 
 Generate images without an agent visual-quality review after each result. Do not zoom into every character, background or scene, grade its appearance, or regenerate it automatically for cosmetic/identity/style issues. Submit eligible independent prompts at least five seconds apart after confirmed acceptance; collect results in batches rather than waiting for one image to finish before sending the next. Respect actual provider capacity and unknown-submission protections. Five seconds is minimum spacing, not a guarantee that every click occurs on that exact schedule.

@@ -44,14 +44,14 @@ async def execute_operation(port: BrowserPort, request: dict) -> dict:
             # Only a structured guarantee that no input occurred permits a second activation.
             if click.get('input_not_attempted') is True:
                 fresh = await flow.observe(port, request)
-                if not flow.intended_context(fresh,request) or fresh['jobs'] != before['jobs']:
+                if not fresh.get('visible') or not fresh.get('focused') or not flow.intended_context(fresh,request) or fresh['jobs'] != before['jobs']:
                     return {**result,'status':'blocked','blocker':'No activation occurred; restore the intended composer before retry.'}
                 target = flow.target(fresh, request)
                 shot=await port.call('browser_take_screenshot', {'fullPage': False})
                 if shot.get('isError') or not any(b.get('type')=='image' and b.get('data') for b in shot.get('content',[])):
                     return {**result,'status':'blocked','blocker':'No activation occurred; a current screenshot was not obtained.'}
                 current=await flow.observe(port,request)
-                if not flow.intended_context(current,request) or any(current.get(k)!=fresh.get(k) for k in ('viewport','controls','jobs','selected_media_id')):
+                if not current.get('visible') or not current.get('focused') or not flow.intended_context(current,request) or any(current.get(k)!=fresh.get(k) for k in ('viewport','controls','jobs','selected_media_id')):
                     return {**result,'status':'blocked','blocker':'No activation occurred; page changed after screenshot.'}
                 x, y, w, h = target['rect']; x += w / 2; y += h / 2
                 width, height = fresh['viewport']

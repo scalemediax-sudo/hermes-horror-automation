@@ -134,10 +134,27 @@ def apply(source):
     # activation uses ordinary tab selection, not that arbitrary-code tool.
     text=text.replace('("browser_evaluate", "browser_run_code"):',
                       '("browser_evaluate", "browser_run_code", "browser_run_code_unsafe"):')
+    # Upgrade the prior all-input focus guard as well as fresh installs. Keep
+    # the RPC lock and existing safety guards; no foreground activation occurs.
+    old='''                from runtime.browser_visibility import INPUT_TOOLS, ensure_visible
+                if server_name == "playwright" and tool_name in INPUT_TOOLS:
+                    visibility_problem = await ensure_visible(server.session)
+                    if visibility_problem is not None:
+                        return json.dumps(visibility_problem, ensure_ascii=False)'''
+    new='''                from runtime.browser_visibility import ensure_input
+                if server_name == "playwright":
+                    visibility_problem = await ensure_input(server.session, tool_name, args)
+                    if visibility_problem is not None:
+                        return json.dumps({**visibility_problem, "input_not_attempted": True}, ensure_ascii=False)'''
+    if old in text:
+        if text.count(old)!=1:raise RuntimeError('Ambiguous pinned input guard. Refusing an unverified patch.')
+        text=text.replace(old,new,1)
+    elif new not in text:
+        raise RuntimeError('Pinned input guard changed. Refusing an unverified background-input upgrade.')
     path.write_text(text,encoding='utf-8')
     return {'application_errors_do_not_trip_transport_circuit':True,
             'explicit_snapshot_ref_normalization':True,
             'browser_reference_validation':True,
             'synthetic_click_guard':True,
             'timeout_recovery_routing':True,
-            'browser_visibility_preflight':True}
+            'browser_visibility_preflight':True,'background_element_input':True,'automatic_tab_activation':False}
