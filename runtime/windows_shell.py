@@ -39,4 +39,11 @@ def configure(config,preferred=None):
             if index+1>=len(args):raise RuntimeError('Playwright timeout argument is incomplete; repair local MCP configuration.')
             args[index+1]='15000'
         else:args.extend(['--timeout-action','15000'])
+        if '--caps' in args:
+            index=args.index('--caps')
+            if index+1>=len(args):raise RuntimeError('Playwright capability argument is incomplete; repair MCP configuration.')
+            caps=[v.strip() for v in args[index+1].split(',') if v.strip()]
+            if 'vision' not in caps:caps.append('vision')
+            args[index+1]=','.join(caps)
+        else:args.extend(['--caps','vision'])
     return executable

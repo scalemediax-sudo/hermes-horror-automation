@@ -35,6 +35,13 @@ def apply():
             'No API-key/credit diagnosis without explicit current provider evidence. '
             'If generation has no job ID/output or explicit error, its submission is unconfirmed; keep the cause unknown.\n')
     if marker not in text:soul.write_text(text.rstrip()+marker+policy,encoding='utf-8')
+    mouse_marker='\n## Supported Flow mouse recovery\n'
+    text=soul.read_text(encoding='utf-8')
+    if mouse_marker not in text:
+        soul.write_text(text.rstrip()+mouse_marker+
+            'For a locator click timeout, follow docs/flow-click-recovery.md once instead of repeating the same failed click. '
+            'Use registered browser_mouse_click_xy only with a fresh screenshot, verified enabled/unobstructed target, exact viewport coordinates and no pending/ambiguous submission. '
+            'No JavaScript or forced clicks. Verify actual job acceptance afterward; do not reset projects or duplicate generations.\n',encoding='utf-8')
     print(json.dumps({'configured':True,'gateway_restarted':False,'next':'Restart only when idle, then use the updated browser recovery instructions.'}))
 
 

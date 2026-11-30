@@ -20,7 +20,8 @@ apply(root/'.local/runtime/hermes-agent')
 from tools.mcp_tool import _MCP_AVAILABLE, discover_mcp_tools
 if not _MCP_AVAILABLE:raise RuntimeError('MCP dependencies did not load; repair pywin32/venv initialization.')
 names=discover_mcp_tools()
-required={'mcp_playwright_browser_snapshot','mcp_playwright_browser_click','mcp_playwright_browser_type'}
+required={'mcp_playwright_browser_snapshot','mcp_playwright_browser_click','mcp_playwright_browser_type',
+          'mcp_playwright_browser_mouse_click_xy'}
 if not required <= set(names):raise RuntimeError('Playwright MCP did not register its browser tools. Repair onboarding; do not start a browser-less bot.')
 (home/'runtime-health.json').write_text(json.dumps({'pid':os.getpid(),'mcp_tools':len(names),'required_browser_tools':True,'tls_verification':True},indent=2)+'\n')
 sys.argv=['hermes','gateway','run']

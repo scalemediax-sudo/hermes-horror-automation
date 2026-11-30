@@ -29,6 +29,8 @@ Telegram stays quiet during routine work. It sends required choices, brief stage
 
 For the Windows WSL/Bash lookup error or invalid browser-click references, existing installs can run `./apply-recovery.ps1` after pulling updates, then restart an idle gateway. See [failure recovery](docs/failure-recovery.md). It pins full Git Bash and updates browser-call settings/instructions; it does not execute a production test or prove a previously blocked button is fixed.
 
+Repeated Flow button timeouts use a bounded [screenshot/mouse recovery](docs/flow-click-recovery.md) with the supported Playwright vision tools. The target must be visibly enabled and unobstructed, and previous submission state must be reconciled before any alternate activation. Existing installs need the latest recovery configuration and an idle restart to register those tools.
+
 `projects/` holds each student's plans, selected media, review records and final video. `.local/` holds the isolated Hermes runtime, private profile, voice inventory and reusable intro. Both are ignored by Git. Other Hermes installations and Chrome profiles are not reset.
 
 - `./start.ps1`: start this clone's Telegram gateway; refuse duplicate pollers.
