@@ -1,6 +1,7 @@
 # Student onboarding and horror production
 
-On `onboarding`, `setup` or equivalent intent, read `docs/onboarding.md` and
+On `onboarding`, `setup` or equivalent intent, read `docs/agent-compatibility.md`,
+then `docs/onboarding.md` and
 run `onboard.ps1` from this folder. It is a Windows-first installation. Cloning
 does not execute code or grant browser permissions. Use your actual native
 computer/browser tools for extension setup and provider sign-ins. Ask only for

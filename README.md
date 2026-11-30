@@ -4,8 +4,8 @@ A Windows toolkit and Hermes skill for creating Hindi horror videos through your
 
 ## Start here
 
-1. Clone this repository and open its folder in Antigravity or another coding agent with terminal and computer/browser tools.
-2. Type **onboarding**. The agent follows [AGENTS.md](AGENTS.md) and [the onboarding checklist](docs/onboarding.md), installs the pinned Hermes runtime and missing Windows tools, and prepares your private configuration.
+1. Clone this repository and open its folder in **Codex, Claude Code, Antigravity**, or another coding agent with local terminal/computer access. All use the same onboarding and Hermes workflow; see [host compatibility](docs/agent-compatibility.md).
+2. Type **onboarding**. Codex reads [AGENTS.md](AGENTS.md), Claude Code reads [CLAUDE.md](CLAUDE.md), and Antigravity reads [GEMINI.md](GEMINI.md). They route to the same [onboarding checklist](docs/onboarding.md), install the pinned Hermes runtime and missing Windows tools, and prepare your private configuration.
 3. Fill **NVIDIA_API_KEY** and **TELEGRAM_BOT_TOKEN** in `.env`, copied from `.env.example`. Use your own new bot from BotFather. Never paste keys into a chat or commit `.env`.
 4. Complete the one-time Telegram owner link, Chrome extension consent, and provider sign-ins. Pick your existing Chrome profile. Supply your reusable 5–6 second intro with audio and choose your audio provider/voice.
 5. Run `./start.ps1` in PowerShell. Message your bot **start automation**.
