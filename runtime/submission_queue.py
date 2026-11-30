@@ -45,10 +45,8 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
     for scene in plan['scenes']:
         tasks[f'opening-{scene["scene"]:03}']=[scene['background'],*scene['opening_characters']]
     def exists(key):
-        item=state.get('assets',{}).get(key,{})
-        if item.get('plan_sha256')!=current:return False
-        try:c.checked_file(path,item);return True
-        except (ValueError,KeyError,OSError):return False
+        from runtime.asset_evidence import registered_asset_ready
+        return registered_asset_ready(path,key,plan,state,compiled)
     def dependency_hashes(key):
         return {dep:state['assets'][dep]['sha256'] for dep in tasks[key] if exists(dep)}
     pending=[key for key,job in jobs.items() if job['status'] in ('submitting','accepted')]
@@ -71,6 +69,7 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
         return {'eligible':eligible,'pending':pending,'unconfirmed':uncertain,'stale_references':stale,'wait_seconds':round(delay,2),
                 'next':'Reconcile unconfirmed/stale submission' if uncertain or stale else ('Collect pending results' if len(pending)>=max_pending or not eligible else 'Submit next ready image after wait_seconds'),
                 'work_packet':{'asset':next_key,**compiled['images'][next_key]} if next_key else None,
+                'unverified_assets':[key for key in tasks if key in state.get('assets',{}) and not exists(key)],
                 'do_not_wait_for_completion':can_submit,
                 'note':'Queue readiness is not proof that the provider permits another job. Respect the actual UI capacity.'}
     c.need(asset in tasks,'Unknown image asset ID')
@@ -83,6 +82,8 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
             c.need(exists(ref),'Required reference has not been downloaded/inspected/registered')
             c.text(item.get('provider_asset_id'),'Actual saved Flow ingredient/media ID')
             c.text(item.get('resolved_label'),'Observed resolved tag/chip/attachment label')
+            c.need(item['provider_asset_id']==state['assets'][ref].get('provider_asset_id'),
+                   'Composer attachment identity differs from the registered original reference')
         attachments[asset]={'references':proof['references'],'dependencies':dependency_hashes(asset),
                             'prompt_sha256':c.plan_hash(compiled['images'][asset]),'verified_at':stamp}
     elif command=='reserve':
@@ -97,7 +98,9 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
                    'Verify this composer\'s actual saved reference tags/attachments and record attachments immediately before submit')
             attachments.pop(asset,None)
         jobs[asset]={'status':'submitting','plan_sha256':current,'dependencies':dependency_hashes(asset),
-                     'prompt_sha256':c.plan_hash(compiled['images'][asset]),'at':c.now()}
+                     'prompt_sha256':c.plan_hash(compiled['images'][asset]),'at':c.now(),'not_before':stamp}
+        if tasks[asset]:
+            jobs[asset].update(references=proof['references'],attachment_verified_at=proof['verified_at'])
         ledger['last_submit']=stamp
     elif command=='accepted':
         c.need(jobs.get(asset,{}).get('status')=='submitting','Reserve this asset before submitting')

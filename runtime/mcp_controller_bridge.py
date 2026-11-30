@@ -3,6 +3,7 @@ import asyncio
 import json
 from pathlib import Path
 from runtime.browser_visibility import ensure_input
+from runtime.browser_input import call_browser_tool
 
 REQUIRED={'snapshot','click','type','evaluate','take_screenshot','mouse_click_xy','tabs'}
 
@@ -29,7 +30,8 @@ class ExistingPort:
         async with server._rpc_lock:
             issue=await ensure_input(server.session,name,arguments)
             if issue: return {**issue,'input_not_attempted':True}
-            result=await server.session.call_tool(name,arguments=arguments)
+            # Controller owns its project reservation/lock and submission gate.
+            result=await call_browser_tool(server,name,arguments,guard_submission=False)
             return result.model_dump() if hasattr(result,'model_dump') else result
 
 

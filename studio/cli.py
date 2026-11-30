@@ -204,7 +204,7 @@ def main():
             from runtime.operation_store import queue_file, active_revision
             ledger_file=queue_file(path.parent,active_revision(path.parent))
             controller_asset=ledger_file.exists() and c.read(ledger_file).get('jobs',{}).get(args.id,{}).get('controller') is True
-            c.need(not controller_asset or args.evidence,'Controller assets require --evidence binding the original download, provider job and exact file')
+            c.need(args.evidence,'Every image asset requires --evidence binding the original download, accepted provider job and exact file; this is a technical check, not visual review')
             if args.evidence:
                 from runtime.asset_evidence import verify_asset
                 compiled=c.read(path.parent/'visual-prompts.json')
@@ -212,6 +212,23 @@ def main():
                 packet=compiled['images'][args.id]
                 expected={'asset_id':args.id,'prompt_sha256':c.plan_hash(packet),
                           'dependencies':{key:state['assets'][key]['sha256'] for key in packet.get('references',[])}}
+                c.need(ledger_file.exists(),'Reserve and record actual job acceptance before importing an image')
+                job=c.read(ledger_file).get('jobs',{}).get(args.id,{})
+                c.need(job.get('status')=='accepted' and job.get('receipt'),'Import only the accepted job for this asset')
+                c.need(job.get('plan_sha256')==current and job.get('prompt_sha256')==expected['prompt_sha256'] and job.get('dependencies')==expected['dependencies'],
+                       'Accepted job plan, prompt or reference hashes changed; reconcile the original job before importing')
+                from urllib.parse import urlparse
+                source_path=urlparse(args.source_url).path
+                project_match=re.search(r'/project/([A-Za-z0-9_-]+)(?:/|$)',source_path)
+                media_match=re.search(r'/edit/([A-Za-z0-9_-]+)(?:/|$)',source_path)
+                source_media=media_match[1] if media_match else job.get('provider_media_id')
+                c.need(project_match and source_media,'Bind the selected original with its project and exact media URL or observed job output ID')
+                if job.get('provider_media_id'):
+                    c.need(job['provider_media_id']==source_media,'Selected download identity differs from the accepted job output')
+                context_file=path.parent/'browser-context.json'
+                if context_file.exists():
+                    c.need(c.read(context_file).get('project_id')==project_match[1],'Selected download belongs to another Flow project')
+                expected.update(provider_project_id=project_match[1],submission_receipt=job['receipt'],provider_media_id=source_media)
                 if controller_asset:
                     job=c.read(ledger_file)['jobs'][args.id]
                     context=c.read(path.parent/'browser-context.json')

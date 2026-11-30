@@ -164,6 +164,52 @@ def apply(source):
         if text.count(old) != 1:
             raise RuntimeError('Pinned MCP image handling changed. Refusing an unverified screenshot patch.')
         text = text.replace(old, new, 1)
+    marker = '# Horror Studio: use the discovered browser argument dialect.'
+    if marker not in text:
+        old = '        # Horror Studio: do not bypass browser actionability with synthetic clicks.'
+        new = '''        # Horror Studio: use the discovered browser argument dialect.
+        if server_name == "playwright" and tool_name in ("browser_click", "browser_type"):
+            from runtime.browser_input import normalize_browser_arguments
+            try:
+                args = normalize_browser_arguments(server, tool_name, args)
+            except ValueError as problem:
+                return json.dumps({"error": str(problem), "input_not_attempted": True})
+            if tool_name == "browser_type" and args.get("submit") is True:
+                return json.dumps({"error": "Fill without submit, then activate the verified Generate button through the reserved work packet.", "input_not_attempted": True})
+
+'''+old
+        if text.count(old)!=1:raise RuntimeError('Pinned browser input guards changed. Refusing an unverified schema adaptation.')
+        text=text.replace(old,new,1)
+    marker = '# Horror Studio: page-scoped input and production guards.'
+    if marker not in text:
+        old = '                result = await server.session.call_tool(tool_name, arguments=args)'
+        new = '''                # Horror Studio: page-scoped input and production guards.
+                if server_name == "playwright":
+                    from runtime.browser_input import call_browser_tool
+                    result = await call_browser_tool(server, tool_name, args)
+                    if getattr(result, "isError", False) and hasattr(result, "model_dump"):
+                        guarded = result.model_dump()
+                        if guarded.get("checkpoint_required"):
+                            return json.dumps(guarded, ensure_ascii=False)
+                else:
+                    result = await server.session.call_tool(tool_name, arguments=args)'''
+        if text.count(old)!=1:raise RuntimeError('Pinned MCP action dispatch changed. Refusing an unverified input adapter.')
+        text=text.replace(old,new,1)
+    # Run-code is for observation/download events. Input uses the bounded
+    # adapter above, which sends genuine Playwright input directly under lock.
+    old='(?:click|dispatchEvent|requestSubmit)'
+    new='(?:click|dblclick|tap|dispatchEvent|requestSubmit|press|pressSequentially|fill|insertText|focus|bringToFront|check|uncheck|selectOption)'
+    text=text.replace(old,new)
+    marker='# Horror Studio: arbitrary run-code cannot bypass production input.'
+    if marker not in text:
+        old='        # Horror Studio: do not bypass browser actionability with synthetic clicks.'
+        new='''        # Horror Studio: arbitrary run-code cannot bypass production input.
+        if server_name == "playwright" and tool_name in ("browser_run_code", "browser_run_code_unsafe"):
+            return json.dumps({"error": "Raw browser run-code is disabled in production. Use browser snapshots, read-only browser_evaluate, and exact-ref guarded input. The fixed internal button adapter remains available.", "input_not_attempted": True})
+
+'''+old
+        if text.count(old)!=1:raise RuntimeError('Pinned code-tool guard changed. Refusing an unverified raw-code restriction.')
+        text=text.replace(old,new,1)
     path.write_text(text,encoding='utf-8')
     return {'application_errors_do_not_trip_transport_circuit':True,
             'explicit_snapshot_ref_normalization':True,
@@ -171,4 +217,4 @@ def apply(source):
             'synthetic_click_guard':True,
             'timeout_recovery_routing':True,
             'browser_visibility_preflight':True,'background_element_input':True,'automatic_tab_activation':False,
-            'browser_screenshot_multimodal':True}
+            'browser_screenshot_multimodal':True,'page_scoped_button_input':True,'raw_generation_guard':True}

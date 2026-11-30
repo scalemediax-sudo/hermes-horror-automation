@@ -73,6 +73,9 @@ async def advance(project: str, port, now: float | None = None) -> dict:
             cap=context.get('max_pending',3)
             status=queue._run_unlocked('next',path,now=stamp,max_pending=cap,revision=revision)
             store.checkpoint(path.parent)
+            if status.get('unverified_assets'):
+                return outcome('needs_observation',{'unverified_assets':status['unverified_assets']},
+                    'Preserved files lack current original-download/job evidence. Reconcile their provider identities before using them as references; do not regenerate or mark them complete blindly.')
             if status['stale_references']: return outcome('blocked',blocker='Pending job references changed; reconcile before generating.')
             if status['unconfirmed']:
                 observation=await observe(port,{'operation':'inspect_job'})
@@ -144,10 +147,8 @@ async def advance(project: str, port, now: float | None = None) -> dict:
             if not status['eligible']:
                 compiled=c.read(path.parent/'visual-prompts.json');missing=[]
                 for key in compiled['images']:
-                    item=state.get('assets',{}).get(key,{})
-                    try:
-                        c.need(item.get('plan_sha256')==c.plan_hash(plan),'Stale asset');c.checked_file(path,item)
-                    except (ValueError,KeyError,OSError):missing.append(key)
+                    from runtime.asset_evidence import registered_asset_ready
+                    if not registered_asset_ready(path,key,plan,state,compiled):missing.append(key)
                 if missing:return outcome('blocked',{'missing_assets':missing},'Required current originals are missing or failed. Reconcile failures; start an explicit queue revision only within the existing replacement budget.')
                 return outcome('complete')
             return outcome('waiting',wake=10)

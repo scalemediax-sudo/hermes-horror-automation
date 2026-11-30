@@ -41,6 +41,24 @@ def verify_asset(file: Path, expected: dict, observed: dict) -> dict:
     return {'ready':not errors,'errors':errors,'sha256':digest,'provenance':provenance}
 
 
+def registered_asset_ready(path, key, plan, state, compiled):
+    """Technical dependency readiness, never a judgement of picture appearance."""
+    item=state.get('assets',{}).get(key,{})
+    proof=item.get('provenance',{})
+    packet=compiled.get('images',{}).get(key,{})
+    if (item.get('plan_sha256')!=c.plan_hash(plan) or proof.get('status')!='verified-original'
+            or proof.get('sha256')!=item.get('sha256') or not item.get('provider_asset_id')
+            or item.get('provider_asset_id')!=proof.get('provider_media_id')
+            or not proof.get('provider_project_id') or not proof.get('submission_receipt')
+            or proof.get('prompt_sha256')!=c.plan_hash(packet)):
+        return False
+    dependencies={ref:state.get('assets',{}).get(ref,{}).get('sha256') for ref in packet.get('references',[])}
+    if proof.get('dependencies')!=dependencies:return False
+    try:c.checked_file(path,item)
+    except (ValueError,KeyError,OSError):return False
+    return True
+
+
 def instruction_status(source: Path, installed: Path) -> dict:
     source_hash=c.digest(source) if source.is_file() else None
     installed_hash=c.digest(installed) if installed.is_file() else None

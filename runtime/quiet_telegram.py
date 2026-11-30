@@ -14,6 +14,14 @@ POLICY=('Telegram: work silently during checks, clicks, polling and recoverable 
 
 
 def configure(config):
+    skills=config.setdefault('skills',{})
+    if not isinstance(skills,dict):raise ValueError('Skills settings must be a mapping')
+    skills['creation_nudge_interval']=0
+    playwright=config.get('mcp_servers',{}).get('playwright')
+    if isinstance(playwright,dict):
+        filters=playwright.setdefault('tools',{})
+        if not isinstance(filters,dict):raise ValueError('Browser tool filters must be a mapping')
+        filters['exclude']=sorted(set(filters.get('exclude',[]))|{'browser_run_code','browser_run_code_unsafe'})
     def section(parent,key):
         if parent.get(key) is None:parent[key]={}
         if not isinstance(parent[key],dict):raise ValueError('Display settings must be mappings')

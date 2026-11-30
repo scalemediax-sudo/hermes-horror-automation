@@ -2,6 +2,8 @@
 
 Current focus policy: see `docs/background-browser-diagnosis.md`. Normal element actions and job monitoring do not select/raise the tab or require document focus. Only pointer/global-keyboard fallback checks foreground visibility/focus, without activating the tab automatically. If the user is working elsewhere, pause any necessary native/coordinate recovery rather than taking over the desktop.
 
+Current production input: the exact-ref adapter first uses genuine page-scoped Enter for a verified native Flow button. Raw Flow Enter/coordinate shortcuts and arbitrary run-code tools cannot bypass its reservation checks. A raw uncertain button activation stays reserved until reconciled; do not follow the historical manual mouse steps below to repeat it. Coordinate fallback below is available only inside the reservation-aware controller after explicit proof that no input occurred and current foreground safety checks. Missing ingredient-ID mappings require observation/reconciliation, not guessed attachments.
+
 Scope: the normal browser click resolves the intended control but times out. The error alone does not prove a stability bug, disabled button, lost session or failed generation. Do not retry the same ref four times or keep increasing the timeout. This recovery uses supported browser mouse input, never evaluated `.click()`, `dispatchEvent`, force, internal provider APIs or changed page code.
 
 ## Check rendering before input

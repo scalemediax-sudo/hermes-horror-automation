@@ -28,10 +28,12 @@ class BackgroundInput(unittest.IsolatedAsyncioTestCase):
 
     async def test_element_input_does_not_probe_or_steal_focus(self):
         session=Session()
-        server=NS(session=session,_rpc_lock=asyncio.Lock())
+        server=NS(session=session,_rpc_lock=asyncio.Lock(),_tools=[NS(name='browser_type', inputSchema={
+            'type':'object','properties':{'target':{'type':'string'},'text':{'type':'string'},'submit':{'type':'boolean'}},
+            'required':['target','text']})])
         port=ExistingPort(NS(_servers={'playwright':server}))
         await port.call('browser_type',{'ref':'e12','text':'demo','submit':False})
-        self.assertEqual([('browser_type',{'ref':'e12','text':'demo','submit':False})],session.calls)
+        self.assertEqual([('browser_type',{'target':'e12','text':'demo','submit':False})],session.calls)
 
     async def test_background_page_can_submit_to_bound_project(self):
         port=ChangedPort(change={'always':True,'visible':False,'focused':False})

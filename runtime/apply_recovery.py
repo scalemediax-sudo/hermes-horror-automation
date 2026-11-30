@@ -16,8 +16,14 @@ def apply():
     home=ROOT/'.local/hermes-home';file=home/'config.yaml'
     if not file.is_file():raise RuntimeError('Complete onboarding first; new installs receive these defaults automatically.')
     cfg=yaml.safe_load(file.read_text(encoding='utf-8')) or {}
+    from runtime.quiet_telegram import configure as configure_production
+    configure_production(cfg)
     bash=configure(cfg,read_env(ROOT/'.env').get('HERMES_GIT_BASH_PATH'))
     patch_runtime(ROOT/'.local/runtime/hermes-agent')
+    from runtime.gallery_patch import apply as patch_gallery
+    from runtime.workflow_integrity import apply as patch_workflow
+    patch_gallery(ROOT/'.local/runtime/hermes-agent')
+    patch_workflow(ROOT/'.local/runtime/hermes-agent')
     tmp=file.with_suffix('.yaml.tmp');tmp.write_text(yaml.safe_dump(cfg,sort_keys=False,allow_unicode=True),encoding='utf-8');tmp.replace(file)
     if bash:write_env(home/'.env',{'HERMES_GIT_BASH_PATH':bash})
     target=home/'skills/horror-studio/SKILL.md';target.parent.mkdir(parents=True,exist_ok=True)
