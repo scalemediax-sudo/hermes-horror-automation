@@ -34,6 +34,8 @@ Save project state after each completed artifact and a small `checkpoint.json` b
 
 ### Browser-call recovery
 
+Keep the existing controlled browser window restored and its intended tab active during input. A minimized window can stall rendering-dependent stability checks even though snapshots work. The gateway activates that same page and checks actual document visibility/focus before input; a failed visibility preflight is a window-state blocker, not a Flow generation rejection. Restore the selected window normally using available desktop tools, re-observe and reconcile prior jobs; do not launch another profile or blindly submit again. Read docs/flow-click-recovery.md before further retries.
+
 Read the actual tool schema. Copy the exact `ref`/`target` from the latest snapshot, never a button description; `element` is descriptive only when the schema requests it. After navigation/rerender take a fresh snapshot. Native `document.querySelector()` accepts CSS, not Playwright's `:has-text()` syntax; never paste that syntax into browser JavaScript. Prefer the supported browser click tool and snapshot ref over evaluated clicks.
 
 Frame-scoped snapshot refs such as `f1e393` are valid, as are `e12` refs; preserve the complete exact value. Never strip the frame prefix. This source skill's recovery instructions supersede earlier chat advice and self-written “pitfall” workarounds. Do not edit this skill to authorize JavaScript fallback clicks after encountering a timeout.

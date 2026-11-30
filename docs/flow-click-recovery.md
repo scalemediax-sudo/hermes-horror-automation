@@ -2,6 +2,10 @@
 
 Scope: the normal browser click resolves the intended control but times out. The error alone does not prove a stability bug, disabled button, lost session or failed generation. Do not retry the same ref four times or keep increasing the timeout. This recovery uses supported browser mouse input, never evaluated `.click()`, `dispatchEvent`, force, internal provider APIs or changed page code.
 
+## Check rendering before input
+
+A minimized Chrome window was directly observed during the repeated Flow failures. The pinned Playwright implementation checks stability using animation-frame callbacks. Hidden/minimized rendering is therefore a plausible cause, not proof of a provider generation error. Snapshots and form state can remain readable while rendering-dependent actions stall. The gateway now lists controlled tabs, selects the exact current tab (whose pinned implementation calls `page.bringToFront()`), then reads `document.visibilityState`/`document.hasFocus()` via ordinary browser evaluation. It activates the same controlled tab, not a new profile, and never clicks Generate as part of this preflight. If the window is still hidden/unfocused, no input is attempted; restore that existing browser window normally and re-observe. Do not minimize it during active automation. Tab activation may not restore every OS/minimized-window state by itself, so restoration may require the user's native desktop tools. Do not disable browser throttling/security flags as a workaround. The ordinary tab and evaluation tools must be registered; startup checks them. No unsafe arbitrary-code tool is used for activation.
+
 ## Recovery sequence
 
 1. Save the exact project, scene/prompt, reference attachments and any prior job receipt. Inspect current queue/cards to see whether the timed-out click already submitted a job. If a job exists, record it and wait/continue the queue; do not submit again. If submission is ambiguous, perform read-only diagnosis and stop submissions until reconciled.

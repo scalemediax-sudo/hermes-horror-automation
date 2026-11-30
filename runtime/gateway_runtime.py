@@ -21,10 +21,10 @@ from tools.mcp_tool import _MCP_AVAILABLE, discover_mcp_tools
 if not _MCP_AVAILABLE:raise RuntimeError('MCP dependencies did not load; repair pywin32/venv initialization.')
 names=discover_mcp_tools()
 required={'mcp_playwright_browser_snapshot','mcp_playwright_browser_click','mcp_playwright_browser_type',
-          'mcp_playwright_browser_mouse_click_xy'}
+          'mcp_playwright_browser_mouse_click_xy','mcp_playwright_browser_tabs','mcp_playwright_browser_evaluate'}
 if not required <= set(names):raise RuntimeError('Playwright MCP did not register its browser tools. Repair onboarding; do not start a browser-less bot.')
 (home/'runtime-health.json').write_text(json.dumps({'pid':os.getpid(),'mcp_tools':len(names),'required_browser_tools':True,
     'registered_recovery_tools':sorted(n for n in names if n in required or n=='mcp_playwright_browser_take_screenshot'),
-    'timeout_recovery_routing':True,'tls_verification':True},indent=2)+'\n')
+    'timeout_recovery_routing':True,'browser_visibility_preflight':True,'tls_verification':True},indent=2)+'\n')
 sys.argv=['hermes','gateway','run']
 runpy.run_module('hermes_cli.main',run_name='__main__')

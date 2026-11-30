@@ -114,9 +114,30 @@ def apply(source):
                 return json.dumps(recovery_on_error(server_name, tool_name, args, safe_error), ensure_ascii=False)'''
         if text.count(old)!=1:raise RuntimeError('Pinned Hermes error response changed. Refusing unverified recovery routing.')
         text=text.replace(old,new,1)
+    marker='# Horror Studio: activate and verify rendering before browser input.'
+    if marker not in text:
+        old='''        async def _call():
+            async with server._rpc_lock:
+                result = await server.session.call_tool(tool_name, arguments=args)'''
+        new='''        async def _call():
+            async with server._rpc_lock:
+                # Horror Studio: activate and verify rendering before browser input.
+                from runtime.browser_visibility import INPUT_TOOLS, ensure_visible
+                if server_name == "playwright" and tool_name in INPUT_TOOLS:
+                    visibility_problem = await ensure_visible(server.session)
+                    if visibility_problem is not None:
+                        return json.dumps(visibility_problem, ensure_ascii=False)
+                result = await server.session.call_tool(tool_name, arguments=args)'''
+        if text.count(old)!=1:raise RuntimeError('Pinned Hermes dispatch changed. Refusing an unverified visibility preflight.')
+        text=text.replace(old,new,1)
+    # The installed package exposes an explicitly unsafe code-tool variant;
+    # activation uses ordinary tab selection, not that arbitrary-code tool.
+    text=text.replace('("browser_evaluate", "browser_run_code"):',
+                      '("browser_evaluate", "browser_run_code", "browser_run_code_unsafe"):')
     path.write_text(text,encoding='utf-8')
     return {'application_errors_do_not_trip_transport_circuit':True,
             'explicit_snapshot_ref_normalization':True,
             'browser_reference_validation':True,
             'synthetic_click_guard':True,
-            'timeout_recovery_routing':True}
+            'timeout_recovery_routing':True,
+            'browser_visibility_preflight':True}
