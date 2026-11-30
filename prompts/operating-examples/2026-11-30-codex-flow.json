@@ -1,0 +1,217 @@
+{
+  "schema": "adaptive.v1",
+  "source": "codex-live",
+  "tool_version": "1",
+  "runtime_version": "1d43cf9",
+  "ui_mapping_version": "2026.11.30",
+  "events": [
+    {
+      "operation": "create_project",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "project_id",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "submit_image",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "job_receipt",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "download_original",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "original_file",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "submit_image",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "job_receipt",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "download_original",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "original_file",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "select_ingredient",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "ingredient_id",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "select_ingredient",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "ingredient_id",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "submit_image",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "job_receipt",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    },
+    {
+      "operation": "download_original",
+      "precondition": {
+        "visible": true,
+        "focused": true,
+        "project_bound": true,
+        "references_match": true
+      },
+      "action": {
+        "method": "locator",
+        "attempt": 1
+      },
+      "result": {
+        "status": "confirmed",
+        "evidence_kind": "original_file",
+        "verified": true
+      },
+      "recovery": {
+        "reason": "none",
+        "method": "none",
+        "status": "not_needed"
+      }
+    }
+  ],
+  "outcome": "confirmed"
+}
