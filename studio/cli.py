@@ -33,6 +33,7 @@ def parser():
         if name == 'asset':
             sp.add_argument('--id', required=True); sp.add_argument('--file', required=True); sp.add_argument('--source-url', required=True)
             sp.add_argument('--source-width',type=int); sp.add_argument('--source-height',type=int)
+            sp.add_argument('--evidence',help='Original-download and hash-bound visual inspection JSON for controller assets')
         if name == 'choose-voice':
             sp.add_argument('--speaker', required=True); sp.add_argument('--provider', choices=c.PROVIDERS, required=True); sp.add_argument('--voice-id', required=True)
         if name in ('review-take', 'select', 'audio', 'motion-prompt'): sp.add_argument('--scene', type=int, required=True)
@@ -199,8 +200,24 @@ def main():
                        'Downloaded dimensions differ from the observed original. Do not register a scaled preview, browser screenshot or guessed crop; save the original image.')
             count = json.loads(c.execute([c.binary('ffprobe'), '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'json', args.file]).stdout)
             c.need(count['streams'][0].get('nb_read_frames') == '1', 'Opening/reference asset must be one still frame, not an animation')
+            provenance={'status':'unverified'}
+            ledger_file=path.parent/'submission-queue.json'
+            controller_asset=ledger_file.exists() and c.read(ledger_file).get('jobs',{}).get(args.id,{}).get('controller') is True
+            c.need(not controller_asset or args.evidence,'Controller assets require --evidence with original download and current visual inspection')
+            if args.evidence:
+                from runtime.asset_evidence import verify_asset
+                compiled=c.read(path.parent/'visual-prompts.json')
+                c.need(compiled.get('plan_sha256')==current,'Recompile prompts before importing asset evidence')
+                packet=compiled['images'][args.id]
+                expected={'asset_id':args.id,'prompt_sha256':c.plan_hash(packet),
+                          'dependencies':{key:state['assets'][key]['sha256'] for key in packet.get('references',[])}}
+                proof=verify_asset(Path(args.file),expected,c.read(args.evidence))
+                c.need(proof['ready'],'; '.join(proof['errors']))
+                provenance=proof['provenance']
             item = c.import_file(path, args.file, 'assets', args.id)
             item.update(plan_sha256=current, source_url=args.source_url)
+            item['provenance']=provenance
+            if provenance['status']=='verified-original':item['provider_asset_id']=provenance['provider_media_id']
             state.setdefault('assets', {})[args.id] = item
         elif command == 'choose-voice':
             c.need(args.speaker in {r['speaker'] for r in plan['script']}, 'Unknown script speaker')

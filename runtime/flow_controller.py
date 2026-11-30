@@ -84,7 +84,7 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                     item=state.get('assets',{}).get(key,{})
                     provider_id=item.get('provider_asset_id')
                     matches=[x for x in before['attachments'] if x['id']==provider_id]
-                    if not provider_id or len(matches)!=1:
+                    if not provider_id or item.get('provenance',{}).get('status')!='verified-original' or len(matches)!=1:
                         return outcome('needs_observation',{'asset':packet['asset'],'required_reference':key},'Attach this actual saved reference through the selected browser, then call advance again.')
                     dependencies[provider_id]=key
                 if dependencies:
@@ -94,6 +94,7 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                 queue._run_unlocked('reserve',path,asset=packet['asset'],now=stamp,max_pending=cap)
                 file=path.parent/'submission-queue.json';ledger=c.read(file)
                 ledger['jobs'][packet['asset']]['baseline_ids']=[j['id'] for j in before['jobs']]
+                ledger['jobs'][packet['asset']]['controller']=True
                 store.save(file,ledger);store.checkpoint(path.parent)
                 result=await execute_operation(port,{'operation':'submit_image','project_id':context['project_id'],
                     'asset':packet['asset'],'prompt':packet['prompt'],'dependencies':dependencies})

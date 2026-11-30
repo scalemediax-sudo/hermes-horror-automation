@@ -25,9 +25,11 @@ required={'mcp_playwright_browser_snapshot','mcp_playwright_browser_click','mcp_
 if not required <= set(names):raise RuntimeError('Playwright MCP did not register its browser tools. Repair onboarding; do not start a browser-less bot.')
 from runtime.mcp_controller_bridge import register
 controller=register(root)
+from runtime.asset_evidence import instruction_status
+instructions=instruction_status(root/'skills/horror-studio/SKILL.md',home/'skills/horror-studio/SKILL.md')
 (home/'runtime-health.json').write_text(json.dumps({'pid':os.getpid(),'mcp_tools':len(names),'required_browser_tools':True,
     'registered_recovery_tools':sorted(n for n in names if n in required or n=='mcp_playwright_browser_take_screenshot'),
     'timeout_recovery_routing':True,'browser_visibility_preflight':True,'tls_verification':True,
-    'adaptive_controller':controller},indent=2)+'\n')
+    'adaptive_controller':controller,'instructions':instructions},indent=2)+'\n')
 sys.argv=['hermes','gateway','run']
 runpy.run_module('hermes_cli.main',run_name='__main__')

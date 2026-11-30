@@ -22,6 +22,8 @@ def apply():
     if bash:write_env(home/'.env',{'HERMES_GIT_BASH_PATH':bash})
     target=home/'skills/horror-studio/SKILL.md';target.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2(ROOT/'skills/horror-studio/SKILL.md',target)
+    from runtime.asset_evidence import write_instruction_manifest
+    write_instruction_manifest(ROOT/'skills/horror-studio/SKILL.md',target,home/'instruction-manifest.json')
     # The installed skill can drift when a prior run writes its own workaround.
     # Reinstall the source skill, and reinforce precedence without deleting chats.
     soul=home/'SOUL.md'

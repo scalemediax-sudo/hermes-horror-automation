@@ -61,6 +61,8 @@ def configure(profile=None, browser=None):
     if not node or not mcp.is_file(): raise RuntimeError('Playwright MCP is missing. Rerun onboard.ps1.')
     (home/'skills/horror-studio/references').mkdir(parents=True,exist_ok=True)
     shutil.copy2(ROOT/'skills/horror-studio/SKILL.md',home/'skills/horror-studio/SKILL.md')
+    from runtime.asset_evidence import write_instruction_manifest
+    write_instruction_manifest(ROOT/'skills/horror-studio/SKILL.md',home/'skills/horror-studio/SKILL.md',home/'instruction-manifest.json')
     (home/'skills/horror-studio/references/workspace.json').write_text(json.dumps({'workspace':str(ROOT)},indent=2)+'\n')
     # Preserve profile-local owner binding and the authorized extension token.
     copied = {k:v for k,v in secrets.items() if v and k in ['NVIDIA_API_KEY','TELEGRAM_BOT_TOKEN','N8N_API_KEY','N8N_BASE_URL','MAX_REPLACEMENT_BATCHES']}
