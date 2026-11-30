@@ -1,5 +1,7 @@
 # Ordered opening images and motion
 
+Before generation, write `semantic-review.json` beside plan.json: `{plan_sha256, scenes:[{scene, line_action:{pass,observation}, pre_action:{pass,observation}, continuity:{pass,observation}, visible_references:{pass,observation}, prop_custody:{pass,observation}}]}`. Supply actual specific observations for every check, not a blanket pass. Run `python -m runtime.plan_checks --project PROJECT/plan.json --review PROJECT/semantic-review.json`. Repair flagged directions and affected neighboring shots, recompute the hash and review again. This is internal quality work, not a user approval. Never rewrite locked Hindi to make the check pass. Body-part references remain body parts; offscreen speakers need not be visible. A changed approved script needs a real new selection; never fabricate it.
+
 Use the original still/motion separation in `prompts/original/6- ANIMATION PROMPTS.txt` and its style lock, adapted by `runtime/visual_prompts.py`. Do not paste the action or ending as the opening still. No anime redesign, storyboard panels or unplanned extra people. Archived native-audio/provider/duration text does not override the current selected workflow.
 
 Create exactly one shot per locked speech row, in the same order. Keep the exact Hindi string and speaker separate from provider prompts.
