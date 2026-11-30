@@ -151,10 +151,24 @@ def apply(source):
         text=text.replace(old,new,1)
     elif new not in text:
         raise RuntimeError('Pinned input guard changed. Refusing an unverified background-input upgrade.')
+    marker = '# Horror Studio: deliver screenshot pixels to the vision model, not Telegram.'
+    if marker not in text:
+        old = '''            parts: List[str] = []
+            for block in (result.content or []):'''
+        new = '''            # Horror Studio: deliver screenshot pixels to the vision model, not Telegram.
+            if server_name == "playwright" and tool_name == "browser_take_screenshot":
+                from runtime.browser_vision import screenshot_result
+                return screenshot_result(result)
+            parts: List[str] = []
+            for block in (result.content or []):'''
+        if text.count(old) != 1:
+            raise RuntimeError('Pinned MCP image handling changed. Refusing an unverified screenshot patch.')
+        text = text.replace(old, new, 1)
     path.write_text(text,encoding='utf-8')
     return {'application_errors_do_not_trip_transport_circuit':True,
             'explicit_snapshot_ref_normalization':True,
             'browser_reference_validation':True,
             'synthetic_click_guard':True,
             'timeout_recovery_routing':True,
-            'browser_visibility_preflight':True,'background_element_input':True,'automatic_tab_activation':False}
+            'browser_visibility_preflight':True,'background_element_input':True,'automatic_tab_activation':False,
+            'browser_screenshot_multimodal':True}

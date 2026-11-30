@@ -35,7 +35,9 @@ async def ensure_input(session,tool_name,args=None):
 def visibility_error(result):
     if getattr(result,'isError',False):
         return {'error':'Browser visibility preflight failed. No input was attempted.',
-                'next_step':'Restore the selected existing browser window and select its controlled tab; do not create a new browser/profile or retry generation.'}
+                'code':'visibility_unconfirmed','stop_recovery':True,'checkpoint_required':True,
+                'resume_when':'visibility_evidence_restored',
+                'next_step':'Checkpoint and end recovery. Inspect the existing browser connection before further input; do not assume a hidden page or retry focus navigation without evidence.'}
     # MCP wraps a run-code return value in human-readable content. Decode only
     # the explicit marker object, never infer visibility from arbitrary prose.
     decoder=json.JSONDecoder()
@@ -48,7 +50,11 @@ def visibility_error(result):
             if not isinstance(value,dict) or value.get('horrorStudioVisibility') is not True:continue
             if value.get('visibilityState')=='visible' and value.get('hasFocus') is True:return None
             return {'error':'Foreground-only recovery needs the controlled page visible and focused. No input was attempted and no tab was activated.',
+                    'code':'foreground_required', 'stop_recovery':True, 'checkpoint_required':True,
+                    'resume_when':'user_restored_window',
                     'observed_visibility':value.get('visibilityState'),'observed_focus':value.get('hasFocus'),
-                    'next_step':'Restore the existing browser window from minimized state and select its controlled tab. Re-observe before any action; do not resubmit an unknown job.'}
+                    'next_step':'End this recovery episode and save the checkpoint. Send one actionable foreground request, then wait. Do not try another mouse/key action, bringToFront, tab selection or navigation to repair focus. After the user restores the existing window, re-observe and reconcile unknown jobs before acting.'}
     return {'error':'Browser visibility was not confirmed. No input was attempted.',
-            'next_step':'Inspect the controlled tab and restore its existing browser window. Do not assume a successful snapshot proves the page is rendering.'}
+            'code':'visibility_unconfirmed','stop_recovery':True,'checkpoint_required':True,
+            'resume_when':'visibility_evidence_restored',
+            'next_step':'Checkpoint and end recovery. Inspect the controlled tab before further input. A successful snapshot does not prove the page is rendering; do not repeat mouse/key calls or focus navigation.'}

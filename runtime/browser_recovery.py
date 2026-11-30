@@ -20,11 +20,11 @@ def guidance(error,repeat=False):
             'next_steps':[
                 'Do not stop solely because the locator timed out, and do not repeat that same locator click.',
                 'First inspect existing projects/jobs/cards: the previous click may already have acted. Never duplicate project creation or generation.',
-                'Read docs/flow-click-recovery.md. Take a fresh browser_snapshot and browser_take_screenshot in the same tab.',
+                'Read docs/flow-click-recovery.md. Take a fresh browser_snapshot and browser_take_screenshot in the same tab. Inspect the returned image pixels; a file path alone is not visual evidence.',
                 'Verify the exact intended control is visible, enabled, unobstructed and its current viewport coordinates are known. Use read-only hit testing; do not modify the page.',
                 'Only if no prior action/submission is pending or ambiguous, use the registered browser_mouse_click_xy tool once. Its coordinates must come from the current verified viewport; never guess or copy from an old screenshot.',
                 'Alternatively use ordinary Tab navigation and Enter/Space only after confirming focus is on that enabled control. Do not combine both activation methods.',
-                'Verify actual navigation/project ID or generation job receipt afterward. If mouse recovery is unavailable or its preconditions fail, report that specific blocker, not merely the original click timeout.'
+                'Verify actual navigation/project ID or generation job receipt afterward. If recovery returns stop_recovery or foreground_required, checkpoint and end this recovery episode. Send one actionable request and wait for the user; do not try another mouse/key call, bringToFront or navigation to repair focus.'
             ],
             'never':['JavaScript .click()','force clicks','altering disabled controls','repeated unknown submissions'],
             'note':'This response guides recovery. No fallback click or generation has been performed.'}

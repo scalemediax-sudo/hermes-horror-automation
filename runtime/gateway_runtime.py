@@ -31,6 +31,6 @@ instructions=instruction_status(root/'skills/horror-studio/SKILL.md',home/'skill
     'registered_recovery_tools':sorted(n for n in names if n in required or n=='mcp_playwright_browser_take_screenshot'),
     'timeout_recovery_routing':True,'browser_visibility_preflight':True,'tls_verification':True,
     'adaptive_controller':controller,'instructions':instructions,'background_element_input':True,
-    'automatic_tab_activation':False,'foreground_pointer_guard':True},indent=2)+'\n')
+    'automatic_tab_activation':False,'foreground_pointer_guard':True,'browser_screenshot_multimodal':True},indent=2)+'\n')
 sys.argv=['hermes','gateway','run']
 runpy.run_module('hermes_cli.main',run_name='__main__')
