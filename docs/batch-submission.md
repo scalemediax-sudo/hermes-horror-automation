@@ -1,5 +1,7 @@
 # Submit now, collect later
 
+No per-image visual-quality review or zoom. Collect technical original downloads and reference bindings only. After all composed scene images exist, send the numbered scene-only Telegram gallery for Continue / Regenerate selected scenes. Characters/backgrounds remain internal inputs. Independent prompts use minimum five-second spacing after observed acceptance, subject to real capacity; reference dependencies still have to complete before composing scenes.
+
 With the adaptive controller installed, use `horror_flow_advance(project)` for routine dispatch. It owns reservation, observed acceptance, short spacing and reconciliation. Follow `docs/adaptive-browser.md`; retain the raw queue commands below for inspection and evidence-backed completion, not duplicate manual submissions.
 
 Do not wait for each image to finish before submitting the next independent prompt. The target cadence is **one submission about five seconds after the previous accepted submission**, with up to three outstanding jobs at a time. Five seconds is spacing, not a claim that generation finishes in five seconds. Browser actions/model latency may make the actual interval longer. A disabled submit control, provider queue limit, rate-limit notice or unknown submission state takes precedence; never force or bypass it.
@@ -11,7 +13,7 @@ Do not wait for each image to finish before submitting the next independent prom
 3. In Flow's actual reference/ingredient picker, attach or select the saved matching background and character images. When the UI supports character tags, select the real saved character/ingredient entry from its menu. Verify the resolved tag/chip/attachment before submit. Typing an `@name`, CHAR ID or describing the character in text alone does not prove it is attached. Do not depend on tags persisting after the previous submit: inspect the current composer and remove stale/wrong references.
 4. Fill the next eligible image prompt and submit normally. Confirm an actual distinct job/card ID promptly without waiting for completion. Record it immediately, wait about five seconds, and submit the next ready prompt. If acceptance is unclear, stop submissions and reconcile; do not press Generate again.
 5. At the outstanding-job limit or when no dependent prompt is ready, inspect the pending jobs together. Download completed images and register each against its saved job ID/scene mapping. Completion order is not scene order. Refill the available window with eligible work. Avoid repeated per-job waits/screenshots and do not send Telegram messages for individual submissions.
-6. Once every complete scene opening is ready and inspected, send the existing scene-only gallery once. The user's Continue still gates video generation.
+6. Once every complete scene opening has been downloaded/registered, send the existing scene-only gallery once, without agent appearance review. The user's Continue still gates video generation.
 
 ## Local submission ledger
 

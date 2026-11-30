@@ -1,5 +1,7 @@
 # Adaptive planning and browser controller
 
+Current image policy: no agent visual-quality inspection/zoom after generation. Generate character references and empty backgrounds in dependency waves, submit independent eligible requests at least five seconds apart after acceptance, collect technical original-file/job evidence, then compose all scene openings. Send only the complete scene images in Telegram; the owner chooses Continue or Regenerate scene numbers. Appearance is decided there. This overrides historical visual-inspection requirements in this document; script planning checks and video-take reviews remain separate.
+
 A three-request Codex walkthrough has since completed; see `docs/demonstrated-flow-workflow.md` for exactly what was observed. It demonstrated the manual operating sequence and original downloads, not live execution by this controller. Current tile metadata differs from the initial controller assumptions, so automatic identity extraction still needs adjustment and verification before claiming end-to-end compatibility.
 
 The reviewed implementation also exposes `horror_browser_operation(project, request)` through the same MCP session. Request operations are `create_project`, `select_ingredient`, `inspect_job`, or `download_original`; generation remains reserved through advance. Supply `asset_id` for an existing job/reference and an observed `ingredient_label` for selection. Optional mappings contain only a current `observation_id` and exact button `label`. Helper intents and sanitized attempt events are persisted before activation; unresolved helper actions must be inspected rather than repeated. Successful creation binds its observed project automatically. Successful downloads require the selected media identity, a real MCP download-finish event and an existing valid image file. Relative/unresolved output paths remain unconfirmed.
@@ -39,9 +41,7 @@ Controller assets require `studio.cli asset ... --evidence FILE.json`. Required 
   "provider_project_id":"observed-project-id", "submission_receipt":"observed-job-id", "provider_media_id":"observed-media-id",
   "prompt_sha256":"SHA256_OF_COMPILED_IMAGE_PACKET", "dependencies":{"BG-01-ROOM":"SHA256_OF_BACKGROUND_FILE"},
   "dimensions":[1376,768], "download":{"method":"browser-original","confirmed":true},
-  "inspection":{"sha256":"SHA256_OF_DOWNLOADED_FILE","asset_id":"opening-001",
-    "identity_match":true,"prompt_match":true,"original_not_screenshot":true,
-    "observation":"Specific observed identity, room and pre-action prop placement."}
+  "file_sha256":"SHA256_OF_DOWNLOADED_FILE", "asset_id":"opening-001"
 }
 ```
 

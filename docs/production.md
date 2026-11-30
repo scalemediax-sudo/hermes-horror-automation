@@ -1,5 +1,7 @@
 # Production operator instructions
 
+Image-stage rule: no agent review/zoom of every generated image. Generate characters, backgrounds and composed scene openings; keep only technical download/job/reference/file checks. Show ONLY the final numbered scene images in Telegram and wait for Continue or Regenerate scene numbers. Follow the current skill policy over historical inspection language. Video-take review is unchanged.
+
 Read the installed horror-studio skill first. Run commands from the repository using its runtime Python. `python studio.py` below means that Python. Do not send secrets or dump whole histories into the prompt. Checkpoint compact state.
 
 ## Intake and planning
@@ -12,9 +14,9 @@ Read `prompts/references.md` and `prompts/shots.md`. Fill `plan.json` in the cre
 
 Read `docs/batch-submission.md`. Submit independent jobs about five seconds apart after acceptance, then collect/inspect results in batches rather than waiting for each image individually. Preserve the dependency order for character/background conditioning. Select actual saved character tags/reference attachments for each scene; logical IDs alone are insufficient. Respect the lower of the three-job window and the current provider's supported capacity. Use the image submission ledger to avoid duplicate work on resume.
 
-Open a NEW Flow project for this title. Save its URL in `checkpoint.json` before generation. Use the actual UI's image mode/reference controls, not guessed selector names. Generate empty rooms and reusable character sheets, inspect for the required flat 2D style, download and register each with `asset --id ID --file PATH --source-url URL`. IDs do not replace real attached reference images.
+Open a NEW Flow project for this title. Save its URL in `checkpoint.json` before generation. Use the actual UI's image mode/reference controls, not guessed selector names. Generate reusable character sheets and empty rooms in that order, download/register each with technical evidence using `asset --id ID --file PATH --source-url URL`. Do not visually grade or zoom into each result. IDs do not replace real attached reference images.
 
-Create every COMPLETE scene opening using the matching background and visible opening cast attachments. Match pre-action props, camera orientation and lighting. Inspect against the Hindi/action and save/register as `opening-001`, etc. Do not generate an ending image by default. Reuse character/room assets across shots. Keep characters appearing later in `characters` even when absent from `opening_characters`.
+Create every COMPLETE scene opening using the matching background and visible opening cast attachments. Prompts preserve pre-action props, camera orientation and lighting. Save/register as `opening-001`, etc., without individual visual-quality review. Do not generate an ending image by default. Reuse character/room assets across shots. Keep characters appearing later in `characters` even when absent from `opening_characters`.
 
 Run `gallery-send` after all openings are registered. Telegram receives only numbered scene images, not background plates or character sheets. Wait for the bound owner's actual reply. `gallery-decision --text "Regenerate 2, 5" --chat-id ACTUAL_OWNER_CHAT_ID` removes only those opening selections; regenerate those openings and send the refreshed gallery. `gallery-decision --text "Continue" --chat-id ACTUAL_OWNER_CHAT_ID` unlocks animation. Never auto-Continue. Invalid scene numbers do not alter state.
 

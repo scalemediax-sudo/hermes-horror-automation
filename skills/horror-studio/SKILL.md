@@ -5,6 +5,14 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 # Hermes Horror Automation
 
+## Image generation policy — user gallery decides appearance
+
+Generate images without an agent visual-quality review after each result. Do not zoom into every character, background or scene, grade its appearance, or regenerate it automatically for cosmetic/identity/style issues. Submit eligible independent prompts at least five seconds apart after confirmed acceptance; collect results in batches rather than waiting for one image to finish before sending the next. Respect actual provider capacity and unknown-submission protections. Five seconds is minimum spacing, not a guarantee that every click occurs on that exact schedule.
+
+Generate all character references first, then all empty backgrounds, then compose every complete scene opening using the matching saved character/background attachments. References must exist before dependent scenes can use them. Retain only technical checks: actual job/output identity, correct reference selection in the composer, completed original download, readable image, dimensions and exact file digest. Those checks are not a visual review of the generated picture. Use `asset_id` and `file_sha256` in import evidence; no `inspection` or image-quality verdict is required.
+
+Once all scene images exist, send ONLY numbered complete scene images to the bound Telegram owner with Continue / Regenerate controls. No character/background gallery or per-image approval. The owner may name scenes to regenerate, or Continue to keep the current set and proceed. Regenerate only requested scene numbers, then send a fresh scene gallery. Do not start animation before the actual owner Continue. Existing script planning checks happen before generation; existing four-take video reviews are unchanged. This policy supersedes older image-inspection/visual-attestation instructions below and in historical demonstration/design documents.
+
 ## Adaptive controller
 
 Read `docs/demonstrated-flow-workflow.md` for the actual Codex walkthrough. It records original-download menus, saved ingredient selection, pre-action scene composition and normal window recovery. Its observations supersede guesses about the present Flow UI. The attribute-based controller was not the executor of that walkthrough and its identity extraction is not yet verified against the current tiles; if metadata is missing, use supported semantic observation to gather real evidence and checkpoint rather than invent IDs or repeat unknown submissions. Never claim this walkthrough proves an autonomous Hermes/Telegram run.

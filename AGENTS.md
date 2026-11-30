@@ -1,5 +1,7 @@
 # Student onboarding and horror production
 
+Current image stage: no per-generated-image visual-quality review or zoom. Submit independent eligible prompts with minimum five-second spacing after confirmed acceptance, subject to provider capacity. Generate characters, empty backgrounds, then composed scene openings with real saved references. Keep technical file/job checks. Show only numbered scene images in Telegram; wait for the owner's Continue or Regenerate scene numbers. Script planning checks and video reviews remain separate.
+
 On `onboarding`, `setup` or equivalent intent, read `docs/agent-compatibility.md`,
 then `docs/onboarding.md` and
 run `onboard.ps1` from this folder. It is a Windows-first installation. Cloning

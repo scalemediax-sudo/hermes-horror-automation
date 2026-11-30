@@ -1,5 +1,7 @@
 # Download existing Flow images without screenshot substitution
 
+Current collection policy: verify source download, decoding, dimensions and exact file/job mapping only. Do not zoom into or judge the generated picture before progressing. Send the final scene images to the owner for appearance decisions in Telegram; no visual-quality attestation is required for image import.
+
 An authenticated Flow image can render in Chrome while an unauthenticated curl request to its URL returns a login/application HTML page. This is not a failed generation. Do not regenerate a completed reference, extract/export browser cookies, copy authorization headers, guess private download endpoints or weaken authentication to retrieve it.
 
 ## Preferred paths
@@ -14,7 +16,7 @@ An authenticated Flow image can render in Chrome while an unauthenticated curl r
 python studio.py asset --project projects/PROJECT/plan.json --id CHAR-01-MEERA --file PATH_TO_DOWNLOADED_ORIGINAL --source-url https://flow.google.com/project/PROJECT_ID --source-width 1376 --source-height 768
 ```
 
-Use the installed runtime Python and the actual project/file paths. Keep `--source-url` as the ordinary provider project URL, not a temporary authenticated/signed media URL. Save only opaque media/job IDs for matching; do not print private media URLs, headers or tokens in Telegram or public logs. The importer checks actual file signatures and decodes the image; it does not prove an image is the correct character or detect all screenshots. The operator still visually inspects it.
+Use the installed runtime Python and the actual project/file paths. Keep `--source-url` as the ordinary provider project URL, not a temporary authenticated/signed media URL. Save only opaque media/job IDs for matching; do not print private media URLs, headers or tokens in Telegram or public logs. The importer checks actual file signatures and decodes the image; it does not judge character appearance. Do not add an agent visual review; appearance decisions happen in the final scene gallery.
 
 ## When download access is unavailable
 

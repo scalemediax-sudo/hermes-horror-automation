@@ -137,7 +137,7 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                     media_id=result['evidence'].get('media_id')
                     if not media_id:return outcome('needs_observation',result['evidence'],'Identify the actual media output associated with this job before downloading.')
                     ledger['jobs'][key]['provider_media_id']=media_id;store.save(store.queue_file(path.parent,revision),ledger)
-                    return outcome('needs_observation',{'asset':key,**result['evidence']},'Download the original and inspect/register its asset evidence, then complete the queue item.')
+                    return outcome('needs_observation',{'asset':key,**result['evidence']},'Download/register the original with technical file/job evidence, then complete the queue item. No image zoom or visual-quality review; continue the next eligible prompt and send all scene openings in the Telegram gallery when ready.')
                 if job_status not in ('pending','queued','running','generating','processing'):
                     return outcome('needs_observation',result['evidence'],'Provider status is unknown; inspect its actual job/card rather than waiting indefinitely.')
                 return outcome('waiting',result['evidence'],wake=10)

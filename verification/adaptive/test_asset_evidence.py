@@ -47,6 +47,22 @@ class AssetEvidence(unittest.TestCase):
         del self.observed['inspection']
         self.assertFalse(verify_asset(self.file,self.expected,self.observed)['ready'])
 
+    def test_original_download_without_visual_review_is_ready_for_gallery(self):
+        del self.observed['inspection']
+        self.observed.update(asset_id='CHAR-01-MEERA',file_sha256=c.digest(self.file))
+        result=verify_asset(self.file,self.expected,self.observed)
+        self.assertTrue(result['ready'])
+        self.assertEqual('not_performed',result['provenance']['visual_review'])
+
+    def test_visual_quality_flags_do_not_block_image_collection(self):
+        self.observed['inspection'].update(identity_match=False,prompt_match=False,observation='Not reviewed for quality.')
+        self.assertTrue(verify_asset(self.file,self.expected,self.observed)['ready'])
+
+    def test_unreviewed_file_still_needs_exact_asset_and_digest(self):
+        del self.observed['inspection']
+        self.observed.update(asset_id='CHAR-02-OTHER',file_sha256=c.digest(self.file))
+        self.assertFalse(verify_asset(self.file,self.expected,self.observed)['ready'])
+
     def test_provenance_export_excludes_private_payload(self):
         self.observed.update(url='https://example.test/?token=private',cookies='private')
         result=verify_asset(self.file,self.expected,self.observed)

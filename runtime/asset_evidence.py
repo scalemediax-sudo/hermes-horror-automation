@@ -1,4 +1,4 @@
-"""Bind original downloads and explicit visual inspection to exact input hashes."""
+"""Check original file provenance; image appearance is decided in the scene gallery."""
 import re
 from pathlib import Path
 from studio import core as c
@@ -24,17 +24,20 @@ def verify_asset(file: Path, expected: dict, observed: dict) -> dict:
         if key in expected and observed.get(key)!=expected[key]:errors.append('Provider project, submission or selected output does not match the bound job.')
     if observed.get('prompt_sha256')!=expected.get('prompt_sha256') or observed.get('dependencies')!=expected.get('dependencies'):
         errors.append('Prompt or reference hashes do not match this asset.')
-    inspection=observed.get('inspection') or {}
-    if (inspection.get('sha256')!=digest or not digest or inspection.get('asset_id')!=expected.get('asset_id') or
-        any(inspection.get(k) is not True for k in ('identity_match','prompt_match','original_not_screenshot')) or
-        not isinstance(inspection.get('observation'),str) or not inspection['observation'].strip()):
-        errors.append('Missing, failed or stale visual inspection for this exact file and asset.')
+    # Older evidence stored this technical binding inside inspection. Accept it
+    # for compatibility, but never require/consume image-quality judgements.
+    legacy=observed.get('inspection') or {}
+    file_digest=observed.get('file_sha256',legacy.get('sha256'))
+    asset_id=observed.get('asset_id',legacy.get('asset_id'))
+    if not digest or file_digest!=digest or asset_id!=expected.get('asset_id'):
+        errors.append('Missing or stale downloaded-file digest/asset binding.')
     provenance={'status':'verified-original' if not errors else 'unverified','sha256':digest,
                 'provider_project_id':observed.get('provider_project_id') if not errors else None,
                 'provider_media_id':observed.get('provider_media_id') if not errors else None,
                 'submission_receipt':observed.get('submission_receipt') if not errors else None,
                 'prompt_sha256':expected.get('prompt_sha256'),'dependencies':expected.get('dependencies'),
-                'dimensions':dimensions,'inspection_basis':'explicit agent/user visual attestation; not automatic image recognition'}
+                'dimensions':dimensions,'visual_review':'not_performed',
+                'inspection_basis':'technical download/file/job binding only; user decides appearance in scene gallery'}
     return {'ready':not errors,'errors':errors,'sha256':digest,'provenance':provenance}
 
 

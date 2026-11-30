@@ -33,7 +33,7 @@ def parser():
         if name == 'asset':
             sp.add_argument('--id', required=True); sp.add_argument('--file', required=True); sp.add_argument('--source-url', required=True)
             sp.add_argument('--source-width',type=int); sp.add_argument('--source-height',type=int)
-            sp.add_argument('--evidence',help='Original-download and hash-bound visual inspection JSON for controller assets')
+            sp.add_argument('--evidence',help='Original-download, job and exact-file binding JSON; no visual-quality review required')
         if name == 'choose-voice':
             sp.add_argument('--speaker', required=True); sp.add_argument('--provider', choices=c.PROVIDERS, required=True); sp.add_argument('--voice-id', required=True)
         if name in ('review-take', 'select', 'audio', 'motion-prompt'): sp.add_argument('--scene', type=int, required=True)
@@ -204,7 +204,7 @@ def main():
             from runtime.operation_store import queue_file, active_revision
             ledger_file=queue_file(path.parent,active_revision(path.parent))
             controller_asset=ledger_file.exists() and c.read(ledger_file).get('jobs',{}).get(args.id,{}).get('controller') is True
-            c.need(not controller_asset or args.evidence,'Controller assets require --evidence with original download and current visual inspection')
+            c.need(not controller_asset or args.evidence,'Controller assets require --evidence binding the original download, provider job and exact file')
             if args.evidence:
                 from runtime.asset_evidence import verify_asset
                 compiled=c.read(path.parent/'visual-prompts.json')
