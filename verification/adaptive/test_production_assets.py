@@ -164,4 +164,3 @@ class ProductionAssets(unittest.TestCase):
             for key in self.compiled['images']},'last_submit':0})
         output=asyncio.run(advance(str(self.path),FlowPort(),now=100))
         self.assertNotEqual('complete',output['state'])
-
