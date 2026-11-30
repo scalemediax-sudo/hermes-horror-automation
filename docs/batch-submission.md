@@ -4,8 +4,8 @@ Do not wait for each image to finish before submitting the next independent prom
 
 ## Dependency waves and consistency
 
-1. Queue independent empty backgrounds and character references first. Inspect each completed reference before it can condition a scene; reject wrong style/identity internally. Independent references need not wait for each other.
-2. Once a particular scene's background and every `opening_characters` reference are downloaded, inspected and registered, that scene is eligible. Other unrelated references may still be generating. Keep the same chosen character identity, clothing and room geometry across scenes.
+1. Compile original-style prompts with `runtime/visual_prompts.py --project PLAN`. Submit the character-reference wave first, then the empty-background wave, then scene openings as in the original manual workflow. Independent jobs within each wave do not wait for each other to complete. Inspect/reference-register each completed result before the next dependency wave.
+2. Scene openings become eligible after the character and background waves are ready. Keep the same chosen character identity, clothing and room geometry across scenes. The queue's `next` response includes the exact compiled work packet and tells whether to submit rather than wait for completion.
 3. In Flow's actual reference/ingredient picker, attach or select the saved matching background and character images. When the UI supports character tags, select the real saved character/ingredient entry from its menu. Verify the resolved tag/chip/attachment before submit. Typing an `@name`, CHAR ID or describing the character in text alone does not prove it is attached. Do not depend on tags persisting after the previous submit: inspect the current composer and remove stale/wrong references.
 4. Fill the next eligible image prompt and submit normally. Confirm an actual distinct job/card ID promptly without waiting for completion. Record it immediately, wait about five seconds, and submit the next ready prompt. If acceptance is unclear, stop submissions and reconcile; do not press Generate again.
 5. At the outstanding-job limit or when no dependent prompt is ready, inspect the pending jobs together. Download completed images and register each against its saved job ID/scene mapping. Completion order is not scene order. Refill the available window with eligible work. Avoid repeated per-job waits/screenshots and do not send Telegram messages for individual submissions.
@@ -17,6 +17,7 @@ Use the runtime Python, from the repository:
 
 ```text
 python runtime/submission_queue.py status --project projects/PROJECT/plan.json
+python runtime/submission_queue.py next --project projects/PROJECT/plan.json
 python runtime/submission_queue.py reserve --project projects/PROJECT/plan.json --asset CHAR-01-NAME
 # Submit through Flow, observe its real distinct job/card ID, then:
 python runtime/submission_queue.py accepted --project projects/PROJECT/plan.json --asset CHAR-01-NAME --receipt ACTUAL_JOB_ID
@@ -25,6 +26,8 @@ python runtime/submission_queue.py complete --project projects/PROJECT/plan.json
 ```
 
 `reserve` precedes the browser click and records an unconfirmed submission plus the exact reference-file hashes. `accepted` records a real observed queue receipt and starts the five-second spacing timer. Do not fabricate receipts to unlock the next job. A reserve left unconfirmed after a crash is intentional: reconcile the UI first, and record acceptance only if evidenced. If explicit rejection/failure is confirmed, use `failed --asset ID --evidence "Actual observed failure"` with the same project/revision; this archives the record without erasing it. A completed result invalidated by changed references may also be archived as failed, after confirming the job has finished. A timeout, missing output or uncertain status is NOT evidence of failure and must not be archived just to unlock the queue. Do not register a stale-reference opening as current. Scene asset IDs are `opening-001`, etc. The helper tracks Flow image jobs only; it does not generate media, click tools, sleep, or independently observe provider state.
+
+Opening reservations additionally require `attachments --asset opening-NNN --evidence LOCAL_JSON` immediately beforehand, recording the actual saved Flow references visible in this composer. See `docs/original-workflow.md` for the shape. It is tied to the compiled prompt/reference hashes, expires after two minutes and is consumed on reservation. Do not use stale chips from a prior scene. Character/background jobs use their compiled prompt without scene attachments.
 
 For requested gallery regenerations or a repair after confirmed failure, preserve the existing ledger and pass `--revision 2` (then 3, etc.) consistently to every queue command. The previous revision must contain only completed or explicitly confirmed failed jobs before a new revision can start. Respect existing retry budgets; a new ledger revision does not grant unlimited retries. The new ledger proposes only missing/stale assets, so the existing gallery-decision command should invalidate the requested scene openings first. Save the current revision in the checkpoint. Never silently erase or change revisions on ordinary resume. Do not combine a changed plan with old pending jobs.
 

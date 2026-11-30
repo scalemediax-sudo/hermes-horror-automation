@@ -1,5 +1,7 @@
 # Character sheets and empty backgrounds
 
+Read `prompts/original/style_reference.md`, `4- CHARACTER IMAGE PROMPTS.txt`, `5- IMAGE PROMPTS.txt` and `planning-decisions.md` first. Their exact original visual language and character→empty-background→scene process are authoritative; current workflow rules override historic timing/provider/approval instructions. Compile provider prompts using `runtime/visual_prompts.py` rather than replacing these with generic horror descriptions.
+
 From the locked script list all visible characters and distinct locations before writing opening images.
 
 For each character produce an ID such as `CHAR-01-NEERA`, display name and reusable `reference_prompt`: age, adult proportions, build, skin tone, exact face, brows/eyes/nose, hairstyle, clothing colors/materials, jewellery and distinguishing marks. Full body neutral three-quarter pose on a plain neutral background, with consistent front/side facial details if multiple views are needed. No text, typography or watermark. Treat a disembodied entity hand as a separate reference with locked side, skin color, cuff, finger count and where the wrist connects. Never let the protagonist's hand stand in for the entity's hand.

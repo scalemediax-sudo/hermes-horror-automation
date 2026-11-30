@@ -24,6 +24,10 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
         c.need(all(j.get('status') in ('complete','failed') for j in c.read(previous)['jobs'].values()),'Reconcile all previous jobs before starting a regeneration revision')
     ledger=c.read(file) if file.exists() else {'jobs':{},'last_submit':0}
     jobs=ledger['jobs'];current=c.plan_hash(plan)
+    compiled_file=path.parent/'visual-prompts.json'
+    c.need(compiled_file.exists(),'Compile the original-style prompts first: runtime/visual_prompts.py --project PLAN')
+    compiled=c.read(compiled_file)
+    c.need(compiled.get('plan_sha256')==current,'Compiled prompts are stale; rebuild after the locked plan changes')
     tasks={a['id']:[] for a in plan['characters']+plan['backgrounds']}
     for scene in plan['scenes']:
         tasks[f'opening-{scene["scene"]:03}']=[scene['background'],*scene['opening_characters']]
@@ -37,22 +41,50 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
     pending=[key for key,job in jobs.items() if job['status'] in ('submitting','accepted')]
     uncertain=[key for key in pending if jobs[key]['status']=='submitting']
     stale=[key for key in pending if key not in tasks or
-           len(dependency_hashes(key))!=len(tasks[key]) or jobs[key].get('dependencies',{})!=dependency_hashes(key)]
+           len(dependency_hashes(key))!=len(tasks[key]) or jobs[key].get('dependencies',{})!=dependency_hashes(key) or
+           jobs[key].get('prompt_sha256')!=c.plan_hash(compiled['images'][key])]
     c.need(not any(jobs[key]['plan_sha256']!=current for key in pending),'Reconcile old-plan pending jobs before changing the submission plan')
     delay=max(0,5-(time.time()-ledger.get('last_submit',0)))
     eligible=[key for key,deps in tasks.items() if not exists(key) and key not in jobs and all(exists(dep) for dep in deps)]
-    if command=='status':
+    # Original manual process: character wave, empty-background wave, openings.
+    missing_characters={a['id'] for a in plan['characters'] if not exists(a['id'])}
+    missing_backgrounds={a['id'] for a in plan['backgrounds'] if not exists(a['id'])}
+    if missing_characters:eligible=[key for key in eligible if key in missing_characters]
+    elif missing_backgrounds:eligible=[key for key in eligible if key in missing_backgrounds]
+    attachments=ledger.setdefault('attachments',{})
+    if command in ('status','next'):
+        can_submit=bool(eligible and not uncertain and not stale and len(pending)<3)
+        next_key=eligible[0] if can_submit else None
         return {'eligible':eligible,'pending':pending,'unconfirmed':uncertain,'stale_references':stale,'wait_seconds':round(delay,2),
                 'next':'Reconcile unconfirmed/stale submission' if uncertain or stale else ('Collect pending results' if len(pending)>=3 or not eligible else 'Submit next ready image after wait_seconds'),
+                'work_packet':{'asset':next_key,**compiled['images'][next_key]} if next_key else None,
+                'do_not_wait_for_completion':can_submit,
                 'note':'Queue readiness is not proof that the provider permits another job. Respect the actual UI capacity.'}
     c.need(asset in tasks,'Unknown image asset ID')
-    if command=='reserve':
+    if command=='attachments':
+        c.need(bool(tasks[asset]),'This asset does not use scene reference attachments')
+        c.text(evidence,'Path to current composer attachment evidence JSON')
+        proof=c.read(evidence)
+        c.need(set(proof.get('references',{}))==set(tasks[asset]),'Verify exactly the required background and opening character attachments')
+        for ref,item in proof['references'].items():
+            c.need(exists(ref),'Required reference has not been downloaded/inspected/registered')
+            c.text(item.get('provider_asset_id'),'Actual saved Flow ingredient/media ID')
+            c.text(item.get('resolved_label'),'Observed resolved tag/chip/attachment label')
+        attachments[asset]={'references':proof['references'],'dependencies':dependency_hashes(asset),
+                            'prompt_sha256':c.plan_hash(compiled['images'][asset]),'verified_at':time.time()}
+    elif command=='reserve':
         c.need(not uncertain,'Do not submit another image while the previous submission is unconfirmed')
         c.need(not stale,'Reconcile pending images whose input references changed')
         c.need(len(pending)<3,'Collect pending results before exceeding the three-job window')
         c.need(delay==0,'Wait at least five seconds between submissions')
         c.need(asset in eligible,'Asset already submitted/generated, or references not ready')
-        jobs[asset]={'status':'submitting','plan_sha256':current,'dependencies':dependency_hashes(asset),'at':c.now()}
+        if tasks[asset]:
+            proof=attachments.get(asset,{})
+            c.need(proof.get('dependencies')==dependency_hashes(asset) and proof.get('prompt_sha256')==c.plan_hash(compiled['images'][asset]) and 0<=time.time()-proof.get('verified_at',0)<=120,
+                   'Verify this composer\'s actual saved reference tags/attachments and record attachments immediately before submit')
+            attachments.pop(asset,None)
+        jobs[asset]={'status':'submitting','plan_sha256':current,'dependencies':dependency_hashes(asset),
+                     'prompt_sha256':c.plan_hash(compiled['images'][asset]),'at':c.now()}
         ledger['last_submit']=time.time()
     elif command=='accepted':
         c.need(jobs.get(asset,{}).get('status')=='submitting','Reserve this asset before submitting')
@@ -82,7 +114,7 @@ def run(command,project,asset=None,receipt=None,revision=1,evidence=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['status','reserve','accepted','complete','failed'])
+    parser.add_argument('command',choices=['status','next','attachments','reserve','accepted','complete','failed'])
     parser.add_argument('--project',required=True);parser.add_argument('--asset');parser.add_argument('--receipt')
     parser.add_argument('--revision',type=int,default=1)
     parser.add_argument('--evidence')

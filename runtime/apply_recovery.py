@@ -42,6 +42,15 @@ def apply():
             'For a locator click timeout, follow docs/flow-click-recovery.md once instead of repeating the same failed click. '
             'Use registered browser_mouse_click_xy only with a fresh screenshot, verified enabled/unobstructed target, exact viewport coordinates and no pending/ambiguous submission. '
             'No JavaScript or forced clicks. Verify actual job acceptance afterward; do not reset projects or duplicate generations.\n',encoding='utf-8')
+    original_marker='\n## Original visual pipeline and batch dispatch\n'
+    text=soul.read_text(encoding='utf-8')
+    if original_marker not in text:
+        soul.write_text(text.rstrip()+original_marker+
+            'Before media generation read docs/original-workflow.md and preserve prompts/original/style_reference.md. '
+            'Use character sheets, empty background plates, then scene openings with actual saved reference tags/attachments. '
+            'Require a saved full plan and runtime/visual_prompts.py compilation. Use submission_queue.py next work packets, '
+            'record current attachment evidence, reserve then submit/accept. If another job is eligible, wait only the five-second spacing, not image completion. '
+            'No anime/multi-panel redesign, no generic action paragraph as a still, and no background music for image compositing.\n',encoding='utf-8')
     print(json.dumps({'configured':True,'gateway_restarted':False,'next':'Restart only when idle, then use the updated browser recovery instructions.'}))
 
 

@@ -1,0 +1,38 @@
+{
+  "source_repository": "https://github.com/lab3yuvraj-ops/youtube-automation",
+  "source_revision": "dfc4602668105a0aa8cbc50755f9a51fc0b72ad7",
+  "files": {
+    "style_reference.md": {
+      "source_path": "scripting/style_reference.md",
+      "sha256": "5828ad690a4d3848ef3b14245615675bdfbc63a461ee17fe636623025d055564"
+    },
+    "planning-decisions.md": {
+      "source_path": "scripting/prompts/planning-decisions.md",
+      "sha256": "1d5fee251dfd39a2fc9c588a8ff64ff5b88ad027363a743bdaaebe8d7fb1039e"
+    },
+    "3- STORY.txt": {
+      "source_path": "scripting/prompts/3- STORY.txt",
+      "sha256": "a124b36bbf135dddf6b7a4e16fbce62cceed60a78492d2e92cbe83ac3db9d6b8"
+    },
+    "4- CHARACTER IMAGE PROMPTS.txt": {
+      "source_path": "scripting/prompts/4- CHARACTER IMAGE PROMPTS.txt",
+      "sha256": "04b7658493bf19fe0494a4f09a139b0efd2e99fabf6ed9b2c31156105d48b4b0"
+    },
+    "5- IMAGE PROMPTS.txt": {
+      "source_path": "scripting/prompts/5- IMAGE PROMPTS.txt",
+      "sha256": "d36c25be42f3b0d0b1dbbc64958c09c9a783c478d329c3eff4492ce7616cd3d5"
+    },
+    "6- ANIMATION PROMPTS.txt": {
+      "source_path": "scripting/prompts/6- ANIMATION PROMPTS.txt",
+      "sha256": "e3debd348c5609cf1959db4b7eacdb60b71225e2f3a1119acc76d296148d5631"
+    },
+    "original-prompt-builder.py": {
+      "source_path": "scripting/pipeline/prompts.py",
+      "sha256": "37944e2e0f28001f2c7bfb131ff837e2da7b7e50b8627392c9c8ae652c4b97a8"
+    },
+    "approved-planning-examples.json": {
+      "source_path": "scripting/prompts/approved-planning-examples.json",
+      "sha256": "cd5f14d6ce9d2df35d6653c700ccec293b81c8e8b1b2d7b66a6b502a544043ad"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Ordered opening images and motion
 
+Use the original still/motion separation in `prompts/original/6- ANIMATION PROMPTS.txt` and its style lock, adapted by `runtime/visual_prompts.py`. Do not paste the action or ending as the opening still. No anime redesign, storyboard panels or unplanned extra people. Archived native-audio/provider/duration text does not override the current selected workflow.
+
 Create exactly one shot per locked speech row, in the same order. Keep the exact Hindi string and speaker separate from provider prompts.
 
 Each shot must have:
