@@ -61,7 +61,35 @@ def apply(source):
                 result = await server.session.call_tool(tool_name, arguments=args)'''
         if text.count(old)!=1:raise RuntimeError('Pinned Hermes MCP dispatch changed. Refusing an unverified browser-reference patch.')
         text=text.replace(old,new,1)
+    # Upgrade previously applied ref guards too. Frame-scoped refs are present
+    # in real snapshots (e.g. f1e393), not just top-document refs such as e12.
+    for old_ref,new_ref in (
+        ('[ref=(e[0-9]+)', '[ref=((?:f[0-9]+)?e[0-9]+)'),
+        ('fullmatch(r"e[0-9]+", value)', 'fullmatch(r"(?:f[0-9]+)?e[0-9]+", value)'),
+        ('such as e12.', 'such as e12 or f1e393.'),
+    ):
+        text=text.replace(old_ref,new_ref)
+    marker='# Horror Studio: do not bypass browser actionability with synthetic clicks.'
+    if marker not in text:
+        old='''        async def _call():
+            async with server._rpc_lock:
+                result = await server.session.call_tool(tool_name, arguments=args)'''
+        new='''        # Horror Studio: do not bypass browser actionability with synthetic clicks.
+        if server_name == "playwright" and tool_name in ("browser_evaluate", "browser_run_code"):
+            import re as code_re
+            code = str(args.get("function") or args.get("code") or "")
+            synthetic = code_re.search(r"\\.\\s*(?:click|dispatchEvent|requestSubmit)\\s*\\(", code)
+            forced = code_re.search(r"force\\s*:\\s*true", code)
+            if synthetic or forced:
+                return json.dumps({"error": "Synthetic/forced browser submission is disabled for this workflow. Inspect a fresh snapshot and use browser_click with the exact ref. If it times out, collect read-only actionability and submission evidence; do not bypass disabled/hidden controls or repeat generation while queue state is unknown."})
+
+        async def _call():
+            async with server._rpc_lock:
+                result = await server.session.call_tool(tool_name, arguments=args)'''
+        if text.count(old)!=1:raise RuntimeError('Pinned Hermes dispatch changed. Refusing an unverified actionability patch.')
+        text=text.replace(old,new,1)
     path.write_text(text,encoding='utf-8')
     return {'application_errors_do_not_trip_transport_circuit':True,
             'explicit_snapshot_ref_normalization':True,
-            'browser_reference_validation':True}
+            'browser_reference_validation':True,
+            'synthetic_click_guard':True}

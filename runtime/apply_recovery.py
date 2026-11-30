@@ -22,6 +22,19 @@ def apply():
     if bash:write_env(home/'.env',{'HERMES_GIT_BASH_PATH':bash})
     target=home/'skills/horror-studio/SKILL.md';target.parent.mkdir(parents=True,exist_ok=True)
     shutil.copy2(ROOT/'skills/horror-studio/SKILL.md',target)
+    # The installed skill can drift when a prior run writes its own workaround.
+    # Reinstall the source skill, and reinforce precedence without deleting chats.
+    soul=home/'SOUL.md'
+    text=soul.read_text(encoding='utf-8') if soul.exists() else ''
+    marker='\n## Authoritative browser recovery\n'
+    policy=('Read the installed horror-studio skill before the next browser action. '
+            'Its browser-call recovery supersedes earlier chat advice or self-written workaround notes. '
+            'Never submit Flow generations through JavaScript .click(), dispatchEvent, force or disabled-control modification. '
+            'Refs can be frame-scoped such as f1e393; use the exact snapshot ref. '
+            'HTTP 200 and a click invocation do not prove a job was accepted. '
+            'No API-key/credit diagnosis without explicit current provider evidence. '
+            'If generation has no job ID/output or explicit error, its submission is unconfirmed; keep the cause unknown.\n')
+    if marker not in text:soul.write_text(text.rstrip()+marker+policy,encoding='utf-8')
     print(json.dumps({'configured':True,'gateway_restarted':False,'next':'Restart only when idle, then use the updated browser recovery instructions.'}))
 
 
