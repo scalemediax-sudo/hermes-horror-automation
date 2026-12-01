@@ -15,6 +15,8 @@ from studio import core as c
 def notify(kind, *, project=None, stage=None, message=None, fix=None):
     if project:
         path,plan,state=c.project(project)
+        from runtime.run_lifecycle import require_active
+        require_active(path)
         ledger=path.parent/'notifications.json'
     else:
         c.need(kind=='error','Milestones require a real project')

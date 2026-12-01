@@ -17,3 +17,5 @@ Regression tests first reproduced the bare-project resolution failure, spacing r
 Read-only live verification captured the existing selected-profile Flow editor: compiled length 1,394; rendered length 1,402. Old exact comparison was false; the implemented shared comparison was true. The compiled file digest stayed unchanged. No editor fills, Generate clicks, paid requests, ledger resets or media downloads were performed for this live check.
 
 The live check proves this formatting boundary only. It does not prove that provider job/ingredient DOM identity mappings work or that a new full production run completed. Existing failed/unknown provider work remains preserved for reconciliation.
+
+Final offline verification: 145 checks pass, including Windows path casing, inactive compile/notification fences, resolved plan-file identity and safe invalid-selection errors. One independent whole-branch review was followed by a RED/GREEN fix pass for its findings.

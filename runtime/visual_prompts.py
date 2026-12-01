@@ -22,7 +22,10 @@ def tag(asset):
 
 
 def compile_plan(project):
-    path,plan,state=c.project(project);c.approved(plan,state)
+    path,plan,state=c.project(project)
+    from runtime.run_lifecycle import require_active
+    require_active(path)
+    c.approved(plan,state)
     lock=style_lock();images={};motions={}
     characters={x['id']:x for x in plan['characters']}
     backgrounds={x['id']:x for x in plan['backgrounds']}

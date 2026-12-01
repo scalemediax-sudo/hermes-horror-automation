@@ -25,11 +25,12 @@ def resolve_project_path(project, *, root, projects):
     if not isinstance(project,(str,Path)) or not str(project).strip():raise HandoffError('project_required')
     root=Path(root).resolve();projects=Path(projects).resolve()
     candidate=Path(project).expanduser()
+    if not candidate.parts:raise HandoffError('project_required')
     if not candidate.is_absolute():
-        candidate=(root/candidate if candidate.parts[0]=='projects' else projects/candidate)
-    if candidate.name!='plan.json':candidate=candidate/'plan.json'
+        candidate=(root/candidate if Path(candidate.parts[0])==Path('projects') else projects/candidate)
+    if Path(candidate.name)!=Path('plan.json'):candidate=candidate/'plan.json'
     candidate=candidate.resolve()
-    if not candidate.is_relative_to(projects):raise HandoffError('project_outside_workspace')
+    if not candidate.is_relative_to(projects) or Path(candidate.name)!=Path('plan.json'):raise HandoffError('project_outside_workspace')
     if not candidate.is_file():raise HandoffError('project_plan_missing')
     return candidate
 

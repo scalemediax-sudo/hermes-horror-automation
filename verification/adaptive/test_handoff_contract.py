@@ -60,6 +60,44 @@ class ProjectHandoff(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'fresh|paused'):controller.location(str(self.path))
         with self.assertRaisesRegex(ValueError,'fresh|paused'):controller.location('story')
 
+    def test_inactive_alias_cannot_recompile(self):
+        c.save(c.LOCAL/'run-control.json',{'status':'awaiting_intake','id':'fresh'})
+        compiled=self.path.with_name('visual-prompts.json');before=compiled.read_bytes()
+        with self.assertRaisesRegex(ValueError,'fresh|paused'):compile_plan('story')
+        self.assertEqual(before,compiled.read_bytes())
+
+    def test_inactive_alias_cannot_send_project_notifications(self):
+        from runtime.notifications import notify
+        from unittest.mock import Mock
+        c.save(c.LOCAL/'run-control.json',{'status':'awaiting_intake','id':'fresh'})
+        api=Mock();api.call.return_value={'message_id':1}
+        with patch('runtime.notifications.credentials',return_value={'TELEGRAM_ALLOWED_USERS':'42','TELEGRAM_BOT_TOKEN':'fixture'}),patch('runtime.notifications.Telegram',return_value=api):
+            with self.assertRaisesRegex(ValueError,'fresh|paused'):
+                notify('error',project='story',message='Old run error',fix='Select active project')
+        api.call.assert_not_called()
+
+    @unittest.skipUnless(__import__('os').name=='nt','Windows filesystem path casing')
+    def test_windows_path_case_aliases_share_the_same_plan(self):
+        for alias in ['PROJECTS\\story','projects\\story\\PLAN.JSON',str(self.path).upper()]:
+            with self.subTest(alias=alias):self.assertEqual(self.path,c.project(alias)[0])
+
+    def test_resolved_symlink_target_must_still_be_named_plan(self):
+        other=self.path.with_name('other.json');c.save(other,self.plan)
+        from studio.handoff import resolve_project_path
+        original=Path.resolve
+        def linklike(path,*args,**kwargs):
+            return other if path==self.path else original(path,*args,**kwargs)
+        # Windows may deny creating symlinks. Model its Path.resolve boundary,
+        # retaining a real on-disk target and real containment/file checks.
+        with patch.object(Path,'resolve',linklike),self.assertRaises(ValueError) as error:
+            resolve_project_path(self.path,root=self.root,projects=self.root/'projects')
+        self.assertEqual('project_outside_workspace',getattr(error.exception,'code',None))
+
+    def test_dot_project_selection_has_a_typed_precondition_error(self):
+        try:result=asyncio.run(controller.advance('.',None))
+        except IndexError:result={}
+        self.assertEqual('project_required',result.get('code'))
+
     def test_raw_gate_accepts_rendered_spacing_without_changing_source_packet(self):
         from runtime.production_guard import before_submission
         compiled=self.path.with_name('visual-prompts.json');original=compiled.read_bytes()
