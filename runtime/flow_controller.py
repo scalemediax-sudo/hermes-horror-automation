@@ -180,11 +180,30 @@ async def operate(project: str, request: dict, port) -> dict:
             if not check_plan(plan,c.read(report) if report.exists() else None)['ready']:
                 return outcome('blocked',blocker='Complete the internal plan review first.')
             operation=request.get('operation')
-            if operation not in ('create_project','select_ingredient','download_original','inspect_job'):
+            if operation not in ('create_project','bind_project','select_ingredient','download_original','inspect_job'):
                 return outcome('blocked',blocker='Use advance for reserved generation submissions.')
             context_file=path.parent/'browser-context.json'
             context=c.read(context_file) if context_file.exists() else {}
             intent_file=path.parent/'browser-operation-intent.json'
+            if operation=='bind_project':
+                project_id=request.get('project_id')
+                c.need(re.fullmatch(r'[A-Za-z0-9_-]{1,200}',str(project_id or '')),'Supply the exact observed Flow project ID')
+                c.need(not context.get('project_id') or context['project_id']==project_id,'A different project is already bound; do not replace it')
+                observation=await observe(port,{'operation':'inspect_job'})
+                c.need(observation.get('origin') in ('https://flow.google.com','https://flow.google') and observation.get('project_id')==project_id,
+                       'Selected browser page does not match the requested Flow project')
+                for other in c.PROJECTS.glob('*/browser-context.json'):
+                    if other.resolve()!=context_file.resolve():
+                        c.need(c.read(other).get('project_id')!=project_id,'This Flow project is already owned by another local plan')
+                if intent_file.exists():
+                    previous=c.read(intent_file)
+                    c.need(previous.get('status') not in ('reserved','unknown') or previous.get('operation')=='create_project',
+                           'Reconcile the existing non-creation browser intent first')
+                    if previous.get('operation')=='create_project':
+                        previous.update(status='confirmed',reconciled_project_id=project_id);store.save(intent_file,previous)
+                if not context.get('project_id'):
+                    store.save(context_file,{'project_id':project_id,'revision':1,'max_pending':3})
+                return outcome('progress',{'project_id':project_id,'binding':'verified current selected browser project'})
             if intent_file.exists():
                 intent=c.read(intent_file)
                 if intent.get('status') in ('reserved','unknown'):

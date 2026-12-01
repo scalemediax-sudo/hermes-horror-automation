@@ -78,7 +78,8 @@ def register(source_root: Path) -> dict:
         registry.register(name='horror_browser_operation',toolset='mcp-playwright',schema={
             'name':'horror_browser_operation','description':'Run a verified non-generation Flow helper in the existing browser: create project, select saved ingredient, inspect job or download selected original.',
             'parameters':{'type':'object','properties':{'project':{'type':'string'},'request':{'type':'object','properties':{
-                'operation':{'type':'string','enum':['create_project','select_ingredient','inspect_job','download_original']},
+                'operation':{'type':'string','enum':['create_project','bind_project','select_ingredient','inspect_job','download_original']},
+                'project_id':{'type':'string'},
                 'asset_id':{'type':'string'},'ingredient_label':{'type':'string'},
                 'mapping':{'type':'object','properties':{'label':{'type':'string'},'observation_id':{'type':'string'}},'required':['label','observation_id'],'additionalProperties':False}},
                 'required':['operation'],'additionalProperties':False}},'required':['project','request'],'additionalProperties':False}},

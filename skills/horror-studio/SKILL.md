@@ -7,6 +7,8 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 ## Correct service before browser input
 
+If a Flow project was created but its local binding is missing, call `horror_browser_operation(project, {operation:"bind_project", project_id:"ACTUAL_OBSERVED_ID"})` while that exact project is selected in the saved browser. This read-only browser verification writes the protected binding internally and rejects another local plan's project. Do not create a duplicate project or write browser-context.json yourself. Then call advance for reservation and dispatch.
+
 For images, navigate directly to **https://flow.google.com/** in the selected existing browser/profile. Google Flow is not a menu inside Google AI Studio. Never guess AI Studio `/app/flow` or `/app/flows` routes or click its static “Explore” heading to find Flow. Before creating a project or reserving any generation, verify the actual Flow origin and project/landing page. `flow_service_required` is a routing correction: navigate to Flow and re-observe, not a reason for another locator retry, screenshot/mouse escalation, API key or credit diagnosis. Read snapshot roles: headings/generic text are not controls merely because they have a ref.
 
 Google AI Studio **https://aistudio.google.com/** is used later for the selected speech workflow; ElevenLabs **https://elevenlabs.io/** is the alternate selected speech provider. Animation stays at the configured Vibes service. Keep these stages separate. A generic text-chat page in AI Studio does not establish availability or failure of Flow image generation.

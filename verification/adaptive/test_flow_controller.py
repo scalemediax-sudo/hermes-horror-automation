@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 from studio import core as c
 from runtime.visual_prompts import compile_plan
-from runtime.flow_controller import advance, reconcile
+from runtime.flow_controller import advance, reconcile, operate
 from runtime.operation_store import lock, Busy
 from runtime.mcp_controller_bridge import register
 from verification.adaptive.fixtures import plan, review
@@ -14,6 +14,13 @@ from verification.adaptive.test_browser_operations import FlowPort
 
 
 class Controller(unittest.IsolatedAsyncioTestCase):
+    async def test_bind_existing_requires_matching_live_project_and_no_other_owner(self):
+        (self.path.parent/'browser-context.json').unlink()
+        result=await operate(str(self.path),{'operation':'bind_project','project_id':'p1'},FlowPort())
+        self.assertEqual('progress',result['state'])
+        self.assertEqual('p1',c.read(self.path.parent/'browser-context.json')['project_id'])
+        result=await operate(str(self.path),{'operation':'bind_project','project_id':'another'},FlowPort())
+        self.assertEqual('blocked',result['state'])
     async def test_failed_wave_without_inflight_work_is_blocked_not_polled_forever(self):
         blocked={'unverified_assets':[],'stale_references':[],'unconfirmed':[],'phase':'blocked',
                  'in_flight':[],'work_packet':None,'pending':[],'eligible':['CHAR-02-OTHER']}
