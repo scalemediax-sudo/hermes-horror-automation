@@ -136,19 +136,10 @@ def main():
             emit({'project': str(folder/'plan.json'), 'next': 'Ask for supplied script or write two complete options, obtain choice/approval, then fill the plan.'}); return
         if command=='resume':
             from runtime.run_lifecycle import resume_project
-            selected=Path(args.project)
-            if not selected.is_absolute():selected=c.ROOT/selected
-            if selected.is_dir():selected=selected/'plan.json'
+            selected,_,_=c.project(args.project)
             resume_project(selected);emit({'resumed_project':str(selected),'new_generation':False});return
         project_file = args.project or c.config().get('current_project')
         c.need(project_file, 'No current project. Create a project with new or pass --project.')
-        project_file = Path(project_file).expanduser()
-        if not project_file.is_absolute():
-            if len(project_file.parts) == 1 and project_file.name != 'plan.json':
-                project_file = c.PROJECTS / project_file
-            else:
-                project_file = c.ROOT / project_file
-        if project_file.is_dir(): project_file = project_file / 'plan.json'
         path, plan, state = c.project(project_file)
         if command not in ('status','validate','preflight'):
             from runtime.run_lifecycle import require_active

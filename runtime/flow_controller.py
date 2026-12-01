@@ -9,6 +9,7 @@ from runtime import operation_store as store
 from runtime.browser_operations import execute_operation
 from runtime.flow_operations import observe, correlated_job
 from runtime.plan_checks import check_plan
+from studio.handoff import HandoffError
 
 
 def outcome(state, evidence=None, blocker=None, wake=0):
@@ -16,10 +17,7 @@ def outcome(state, evidence=None, blocker=None, wake=0):
 
 
 def location(project):
-    path=Path(project)
-    if not path.is_absolute(): path=c.ROOT/path
-    if path.is_dir(): path=path/'plan.json'
-    result=c.project(path)
+    result=c.project(project)
     from runtime.run_lifecycle import require_active
     require_active(result[0])
     return result
@@ -156,14 +154,16 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                 return outcome('complete')
             return outcome('waiting',wake=10)
     except store.Busy as error: return outcome('blocked',blocker=str(error))
+    except HandoffError as error:
+        return {**outcome('blocked',blocker=str(error)),'code':error.code}
     except (ValueError,KeyError,OSError):
         return outcome('blocked',blocker='Project/queue precondition failed; inspect local plan, approval and compiled prompts. No success is assumed.')
 
 
 async def operate(project: str, request: dict, port) -> dict:
     """Expose non-submission routines through the same MCP session, with durable intents."""
-    path,plan,state=location(project)
     try:
+        path,plan,state=location(project)
         with store.lock(path.parent):
             c.approved(plan,state)
             report=path.parent/'semantic-review.json'
@@ -211,5 +211,7 @@ async def operate(project: str, request: dict, port) -> dict:
             if result['status']=='confirmed' and operation=='download_original':
                 store.save(path.parent/'last-original-download.json',result['evidence'])
             return outcome('progress' if result['status']=='confirmed' else 'needs_observation',result['evidence'],result.get('blocker'))
+    except HandoffError as error:
+        return {**outcome('blocked',blocker=str(error)),'code':error.code}
     except (ValueError,KeyError,OSError,store.Busy):
         return outcome('blocked',blocker='Helper precondition failed; inspect bound project, saved references and pending intent.')

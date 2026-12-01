@@ -14,10 +14,7 @@ from studio import core as c
 
 def notify(kind, *, project=None, stage=None, message=None, fix=None):
     if project:
-        requested=Path(project)
-        if not requested.is_absolute():requested=ROOT/requested
-        if requested.is_dir():requested=requested/'plan.json'
-        path,plan,state=c.project(requested)
+        path,plan,state=c.project(project)
         ledger=path.parent/'notifications.json'
     else:
         c.need(kind=='error','Milestones require a real project')

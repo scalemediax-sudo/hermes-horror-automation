@@ -22,10 +22,7 @@ def tag(asset):
 
 
 def compile_plan(project):
-    file=Path(project)
-    if not file.is_absolute():file=ROOT/file
-    if file.is_dir():file=file/'plan.json'
-    path,plan,state=c.project(file);c.approved(plan,state)
+    path,plan,state=c.project(project);c.approved(plan,state)
     lock=style_lock();images={};motions={}
     characters={x['id']:x for x in plan['characters']}
     backgrounds={x['id']:x for x in plan['backgrounds']}

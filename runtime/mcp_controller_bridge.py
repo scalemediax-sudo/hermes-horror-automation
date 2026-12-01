@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from runtime.browser_visibility import ensure_input
 from runtime.browser_input import call_browser_tool
+from studio.handoff import HandoffError
 
 REQUIRED={'snapshot','click','type','evaluate','take_screenshot','mouse_click_xy','tabs'}
 
@@ -46,18 +47,22 @@ def register(source_root: Path) -> dict:
         from runtime.flow_controller import advance
         try:
             result=mcp._run_on_mcp_loop(lambda:advance(args['project'],ExistingPort(mcp)),timeout=120)
+        except HandoffError as error:
+            result={'schema':'adaptive.v1','state':'blocked','code':error.code,'blocker':str(error)}
         except (Exception,asyncio.CancelledError):
             result={'schema':'adaptive.v1','state':'needs_observation','blocker':'Controller interrupted; reconcile saved reservations before another submission.'}
         return json.dumps(result,ensure_ascii=False)
 
     if not already:registry.register(name='horror_flow_advance',toolset='mcp-playwright',schema={
-        'name':'horror_flow_advance','description':'Advance approved Flow image jobs using the existing browser; reconcile uncertain submissions before retries.',
+        'name':'horror_flow_advance','description':'Advance approved Flow image jobs using the existing browser. Project accepts a saved folder name, projects/NAME/plan.json or absolute project path. Reconcile uncertain submissions before retries.',
         'parameters':{'type':'object','properties':{'project':{'type':'string'}},'required':['project'],'additionalProperties':False}},
         handler=handler,is_async=False)
     def operation_handler(args,**kwargs):
         from runtime.flow_controller import operate
         try:
             result=mcp._run_on_mcp_loop(lambda:operate(args['project'],args['request'],ExistingPort(mcp)),timeout=120)
+        except HandoffError as error:
+            result={'schema':'adaptive.v1','state':'blocked','code':error.code,'blocker':str(error)}
         except (Exception,asyncio.CancelledError):
             result={'schema':'adaptive.v1','state':'needs_observation','blocker':'Helper interrupted; inspect the saved intent before another activation.'}
         return json.dumps(result,ensure_ascii=False)

@@ -111,9 +111,8 @@ def valid_url(url, service):
 
 
 def project(file):
-    path = Path(file).resolve()
-    need(path.name == 'plan.json' and path.is_relative_to(PROJECTS.resolve()), 'Use projects/PROJECT/plan.json created by new')
-    need(path.exists(), f'Project does not exist: {path}')
+    from .handoff import resolve_project_path
+    path = resolve_project_path(file,root=ROOT,projects=PROJECTS)
     state_path = path.parent / 'state.json'
     return path, read(path), read(state_path) if state_path.exists() else {}
 

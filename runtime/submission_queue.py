@@ -12,10 +12,7 @@ from studio import core as c
 
 def run(command,project,asset=None,receipt=None,revision=None,evidence=None,now=None,max_pending=3):
     from runtime.operation_store import lock, active_revision
-    path=Path(project)
-    if not path.is_absolute():path=ROOT/path
-    if path.is_dir():path=path/'plan.json'
-    path,_,_=c.project(path)
+    path,_,_=c.project(project)
     with lock(path.parent):
         if revision is None:revision=active_revision(path.parent)
         return _run_unlocked(command,path,asset,receipt,revision,evidence,now,max_pending)
@@ -24,10 +21,7 @@ def run(command,project,asset=None,receipt=None,revision=None,evidence=None,now=
 def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=None,now=None,max_pending=3):
     stamp=time.time() if now is None else now
     c.need(type(max_pending) is int and 1<=max_pending<=3,'Local pending cap must be between one and three')
-    path=Path(project)
-    if not path.is_absolute():path=ROOT/path
-    if path.is_dir():path=path/'plan.json'
-    path,plan,state=c.project(path);c.approved(plan,state)
+    path,plan,state=c.project(project);c.approved(plan,state)
     if command!='status':
         from runtime.run_lifecycle import require_active
         require_active(path)
