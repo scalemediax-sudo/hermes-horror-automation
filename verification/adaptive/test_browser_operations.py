@@ -43,6 +43,20 @@ def request(**changes):
 
 
 class BrowserOperations(unittest.IsolatedAsyncioTestCase):
+    async def test_ai_studio_is_reported_as_wrong_service_before_flow_input(self):
+        class WrongService(FlowPort):
+            async def call(self,name,arguments):
+                result=await super().call(name,arguments)
+                if name=='browser_evaluate':
+                    value=json.loads(result['content'][0]['text'].split('\n',1)[1])
+                    value['origin']='https://aistudio.google.com'
+                    result['content'][0]['text']='### Result\n'+json.dumps(value)
+                return result
+        port=WrongService()
+        result=await execute_operation(port,{'operation':'create_project'})
+        self.assertEqual('flow_service_required',result.get('code'))
+        self.assertIn('https://flow.google.com/',result['blocker'])
+        self.assertEqual([],port.inputs)
     async def test_fresh_target_after_prompt_rerender(self):
         port = FlowPort()
         result = await execute_operation(port, request())

@@ -5,6 +5,12 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 # Hermes Horror Automation
 
+## Correct service before browser input
+
+For images, navigate directly to **https://flow.google.com/** in the selected existing browser/profile. Google Flow is not a menu inside Google AI Studio. Never guess AI Studio `/app/flow` or `/app/flows` routes or click its static “Explore” heading to find Flow. Before creating a project or reserving any generation, verify the actual Flow origin and project/landing page. `flow_service_required` is a routing correction: navigate to Flow and re-observe, not a reason for another locator retry, screenshot/mouse escalation, API key or credit diagnosis. Read snapshot roles: headings/generic text are not controls merely because they have a ref.
+
+Google AI Studio **https://aistudio.google.com/** is used later for the selected speech workflow; ElevenLabs **https://elevenlabs.io/** is the alternate selected speech provider. Animation stays at the configured Vibes service. Keep these stages separate. A generic text-chat page in AI Studio does not establish availability or failure of Flow image generation.
+
 ## Planner/browser handoff
 
 Use the shared project selection contract: a saved folder name, projects/NAME[/plan.json], or absolute project folder/plan path all identify the same existing project. Missing or outside-workspace selections return specific error codes; never substitute another project. Current lifecycle fences still apply after resolution.

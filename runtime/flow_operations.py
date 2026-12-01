@@ -115,7 +115,7 @@ def safe_context(observation):
 async def prepare(port, request):
     before = await observe(port, request)
     if before.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google'):
-        raise ValueError('Select the intended Flow origin; no input attempted.')
+        raise HandoffError('flow_service_required')
     if request.get('project_id') and before['project_id'] != request['project_id']:
         raise ValueError('Selected tab is not the intended project.')
     if request['operation'] == 'submit_image':

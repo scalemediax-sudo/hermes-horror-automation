@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 MESSAGES={
+    'flow_service_required':'Image generation belongs at https://flow.google.com/ in the selected browser. Google AI Studio is the separate speech provider. Navigate directly to Flow; do not search AI Studio menus or click static headings such as Explore.',
     'project_required':'Select an existing project by folder name or projects/PROJECT/plan.json.',
     'project_outside_workspace':'Project selection must stay inside this workspace projects folder.',
     'project_plan_missing':'Select an existing project created by studio.py new; its plan.json was not found.',
