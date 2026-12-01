@@ -2,7 +2,7 @@
 
 The live 2026-12-01 diagnosis reproduced a missing browser download event while the selected original PNG arrived in the configured Downloads directory. This is a delivery-notification ambiguity, not proof that Flow failed to generate. Hermes then tried canvas export (tainted canvas), document.cookie (sandbox denied) and unauthenticated fetch (HTML). None is needed or allowed for this workflow.
 
-1. Open the exact generated output. Match History prompt to the reserved compiled packet and identify its actual selected provider media, which need not equal the editor container ID. Do not invent a media ID from the edit URL.
+1. Open the exact generated output. Match History prompt to the reserved compiled packet and identify its actual selected provider media, which need not equal the editor container ID. In the 1 December live UI, the completed tile's `img` and the selected History image exposed `data-media-id`; outer tile containers did not. Read the actual current DOM rather than assuming this mapping persists forever. Do not invent a media ID from the edit URL. When the accepted queue item already contains that observed output ID, use the ordinary project URL for import, not an editor-container URL misrepresented as a media URL.
 2. Before the original-download action, capture a baseline of the **actual configured download directory**, using a unique file under the project's `download-intents/` folder:
    `python -m runtime.download_delivery capture --directory "ACTUAL_DIRECTORY" --baseline "PROJECT/download-intents/UNIQUE.json"`
 3. Click **Download media**, then **1K Original size**. Do not request upscaling. If the browser supports an event wait, arm it before clicking.

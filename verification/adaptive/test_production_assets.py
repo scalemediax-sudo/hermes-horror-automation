@@ -51,6 +51,13 @@ class ProductionAssets(unittest.TestCase):
         self.assertIs(False,status.get('owner_action_required'))
         self.assertEqual('continue_automatically',status.get('operator_action'))
 
+    def test_standalone_queue_updates_derived_checkpoint(self):
+        run('reserve',self.path,asset='CHAR-01-MEERA',now=100)
+        run('accepted',self.path,asset='CHAR-01-MEERA',receipt='job-1',now=105)
+        checkpoint=c.read(self.path.with_name('checkpoint.json'))
+        self.assertEqual('accepted',checkpoint['jobs']['CHAR-01-MEERA']['status'])
+        self.assertEqual('job-1',checkpoint['jobs']['CHAR-01-MEERA']['receipt'])
+
     def test_character_reference_ends_with_studio_override(self):
         prompt=self.compiled['images']['CHAR-01-MEERA']['prompt']
         self.assertIn('REFERENCE STUDIO OVERRIDE',prompt)

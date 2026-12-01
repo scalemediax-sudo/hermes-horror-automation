@@ -11,11 +11,14 @@ from studio import core as c
 
 
 def run(command,project,asset=None,receipt=None,revision=None,evidence=None,now=None,max_pending=3):
-    from runtime.operation_store import lock, active_revision
+    from runtime.operation_store import lock, active_revision, checkpoint
     path,_,_=c.project(project)
     with lock(path.parent):
         if revision is None:revision=active_revision(path.parent)
-        return _run_unlocked(command,path,asset,receipt,revision,evidence,now,max_pending)
+        result=_run_unlocked(command,path,asset,receipt,revision,evidence,now,max_pending)
+        if command not in ('status','next'):
+            checkpoint(path.parent)
+        return result
 
 
 def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=None,now=None,max_pending=3):
