@@ -23,6 +23,12 @@ def original_code(request,*,download=False):
     return ['https://flow.google.com','https://flow.google'].includes(url.origin) &&
       url.pathname.split('/')[2] === input.project_id && url.pathname.startsWith('/project/');
   };
+  // A fresh MCP connection may own a blank tab. Bind only that blank tab to
+  // the explicitly requested saved project, never hijack an unrelated page.
+  if (page.url() === 'about:blank') {
+    await page.goto('https://flow.google.com/project/'+input.project_id,{waitUntil:'domcontentloaded',timeout:15000});
+    await page.locator('img[data-media-id="'+input.media_id+'"]').waitFor({state:'visible',timeout:10000});
+  }
   if (!context()) return out({status:'wrong_project'});
   let history = page.locator('img[alt="Tile displaying a user\'s image"][data-media-id]');
   const inEditor = () => new URL(page.url()).pathname.includes('/edit/');

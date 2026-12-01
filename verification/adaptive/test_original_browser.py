@@ -17,6 +17,12 @@ class OriginalBrowser(unittest.TestCase):
             self.assertNotIn(forbidden,code)
         self.assertLess(code.index("page.waitForEvent('download'"),code.index('await original.click'))
 
+    def test_only_blank_page_may_navigate_to_the_explicit_bound_project(self):
+        code=original_code({'project_id':'p1','media_id':'m1','prompt':'locked'})
+        self.assertIn("if (page.url() === 'about:blank')",code)
+        self.assertIn("await page.goto('https://flow.google.com/project/'+input.project_id",code)
+        self.assertLess(code.index("if (page.url() === 'about:blank')"),code.index("if (!context())"))
+
     @unittest.skipUnless(os.environ.get('HERMES_MCP_SOURCE'),'Pinned runtime required')
     def test_pinned_dispatcher_guard_is_idempotent_and_after_bridge_unwrap(self):
         source=Path(os.environ['HERMES_MCP_SOURCE']).parent.parent
