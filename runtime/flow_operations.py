@@ -13,7 +13,10 @@ OBSERVE = r'''() => {
     return {label:label(e).trim(),enabled:!e.disabled && e.getAttribute('aria-disabled')!=='true',visible:visible(e),
       unobstructed:!!hit && (e===hit || e.contains(hit)),rect:[r.x,r.y,r.width,r.height]};
   });
-  const prompts=Array.from(document.querySelectorAll('textarea,[contenteditable="true"],[role="textbox"]')).filter(visible);
+  const editors=Array.from(document.querySelectorAll('textarea,[contenteditable="true"],[role="textbox"]')).filter(visible);
+  const named=editors.filter(e=>['What do you want to create?','What do you want to change?'].includes(e.getAttribute('aria-label')||e.getAttribute('data-placeholder')||e.getAttribute('placeholder')));
+  const rich=editors.filter(e=>e.getAttribute('contenteditable')==='true');
+  const prompts=named.length?named:rich.length===1?rich:editors;
   const jobs=Array.from(document.querySelectorAll('[data-job-id],[data-generation-id]')).map(e=>({
     id:e.getAttribute('data-job-id')||e.getAttribute('data-generation-id'),kind:'job',
     prompt:e.getAttribute('data-prompt'),prompt_sha256:e.getAttribute('data-prompt-sha256'),
@@ -124,7 +127,8 @@ async def prepare(port, request):
         actual = {x['id']: x['label'] for x in before['attachments']}
         if set(actual) != set(expected):
             raise HandoffError('composer_references_changed')
-        boxes = refs(before['snapshot'], 'textbox')
+        boxes = refs(before['snapshot'], 'textbox',('What do you want to create?','What do you want to change?'))
+        if not boxes:boxes=refs(before['snapshot'],'textbox')
         if len(boxes) != 1:
             raise HandoffError('prompt_composer_ambiguous')
         if before.get('prompt') is None:raise HandoffError('prompt_not_observed')

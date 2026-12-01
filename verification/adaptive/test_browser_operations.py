@@ -43,6 +43,15 @@ def request(**changes):
 
 
 class BrowserOperations(unittest.IsolatedAsyncioTestCase):
+    async def test_named_flow_editor_ignores_project_title_and_search_textboxes(self):
+        class MultipleBoxes(FlowPort):
+            async def call(self,name,arguments):
+                value=await super().call(name,arguments)
+                if name=='browser_snapshot':
+                    value['content'][0]['text']='- textbox "Editable text" [ref=e1]\n- textbox "Search" [ref=e2]\n'+value['content'][0]['text'].replace('"Prompt"','"What do you want to create?"')
+                return value
+        port=MultipleBoxes();result=await execute_operation(port,request())
+        self.assertEqual('confirmed',result['status'])
     async def test_ai_studio_is_reported_as_wrong_service_before_flow_input(self):
         class WrongService(FlowPort):
             async def call(self,name,arguments):
