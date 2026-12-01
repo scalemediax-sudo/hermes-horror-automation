@@ -47,7 +47,10 @@ def compile_plan(project):
         }[kind]
         images[asset['id']]={'kind':'character','tag':tag(asset['id']),'references':[],
             'prompt':f"{lock}\nCHARACTER REFERENCE: {asset['name']}. {asset['reference_prompt']}\n"
-                     +anatomy+'Plain neutral grey studio background. One reference subject only; no scene action. '+negative,
+                     +anatomy+'Plain neutral grey studio background. One reference subject only; no scene action. '+negative
+                     +'\nREFERENCE STUDIO OVERRIDE: Keep the locked 2D drawing style and character design, but use even studio illumination and a solid neutral grey backdrop for this reference asset. '
+                     'No street, room, scenery, rain or story props. Environmental night lighting belongs to the separate background and composed scenes. '
+                     'This reference is a single isolated subject, not a story scene.',
             'reference_kind':kind}
     for asset in plan['backgrounds']:
         images[asset['id']]={'kind':'background','tag':tag(asset['id']),'references':[],

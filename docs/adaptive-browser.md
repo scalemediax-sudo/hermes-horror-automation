@@ -32,7 +32,7 @@ Return states: `progress`, `waiting` with next_wake_seconds, `needs_observation`
 
 Fresh observations replace stale refs. Ambiguous controls, hidden windows, changed prompt/ingredients or wrong projects block input. After a timed-out click, inspect for acceptance first. A single mouse fallback requires structured proof of no input, unchanged jobs, a fresh screenshot, current viewport bounds and enabled/unobstructed hit testing. Ordinary ambiguous timeouts do not authorize another activation. Stored coordinates, executable mappings and forced clicks are rejected. A changed label mapping must be bound to the current observation and verified before reuse.
 
-Download clicks remain unknown until a real original file is obtained and inspected; click success is not download success. Screenshots are diagnostics, not substitute assets. Use the authenticated browser's original Download/Save image action, never copied cookies or unauthenticated curl.
+Download clicks remain unknown until a real original file is obtained and technically checked; click success is not download success. A missing download-event notification also does not prove failure. Follow `docs/download-recovery.md`: capture the explicit download directory before the normal original-download menu action, then reconcile changed stable image files. A candidate is not provider identity evidence and cannot bypass the existing import checks. Screenshots are diagnostics, not substitute assets. Use the authenticated browser's original Download/Save image action, never copied cookies or unauthenticated curl.
 
 ## Asset evidence
 
@@ -47,7 +47,7 @@ Controller assets require `studio.cli asset ... --evidence FILE.json`. Required 
 }
 ```
 
-Prompt hash is `studio.core.plan_hash(compiled['images'][asset_id])`. Dependencies use local reference IDs and file hashes. Evidence is an explicit visual attestation, not automatic image recognition. File decoding, original dimensions, hashes and identity must agree. Use ordinary project URLs as legacy source-url values, not signed media URLs. Legacy imports remain unverified and cannot become controller references without evidence. Register the original, then complete its existing queue item.
+Prompt hash is `studio.core.plan_hash(compiled['images'][asset_id])`. Dependencies use local reference IDs and file hashes. Evidence is a technical file/job attestation, not visual-quality inspection or automatic image recognition. File decoding, original dimensions, hashes and identity must agree. Use ordinary project URLs as legacy source-url values, not signed media URLs. Legacy imports remain unverified and cannot become controller references without evidence. Register the original, then complete its existing queue item.
 
 ## State, demonstrations and limits
 

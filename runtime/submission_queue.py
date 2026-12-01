@@ -68,6 +68,8 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
                 'work_packet':{'asset':next_key,**compiled['images'][next_key]} if next_key else None,
                 'unverified_assets':[key for key in tasks if key in state.get('assets',{}) and not exists(key)],
                 'do_not_wait_for_completion':can_submit,
+                'owner_action_required':False,
+                'operator_action':'continue_automatically',
                 'note':'Queue readiness is not proof that the provider permits another job. Respect the actual UI capacity.'}
     c.need(asset in tasks,'Unknown image asset ID')
     if command=='attachments':

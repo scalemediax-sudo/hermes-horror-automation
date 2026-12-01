@@ -46,6 +46,16 @@ class ProductionAssets(unittest.TestCase):
         status=run('next',self.path,now=100)
         self.assertEqual(['BG-01-ROOM'],status['eligible'])
 
+    def test_queue_requires_no_owner_approval_between_image_waves(self):
+        status=run('next',self.path,now=100)
+        self.assertIs(False,status.get('owner_action_required'))
+        self.assertEqual('continue_automatically',status.get('operator_action'))
+
+    def test_character_reference_ends_with_studio_override(self):
+        prompt=self.compiled['images']['CHAR-01-MEERA']['prompt']
+        self.assertIn('REFERENCE STUDIO OVERRIDE',prompt)
+        self.assertIn('No street, room, scenery, rain or story props',prompt)
+
     def test_attachment_cannot_claim_another_saved_media_identity(self):
         self.register_fixture('CHAR-01-MEERA',True);self.register_fixture('BG-01-ROOM',True)
         proof=self.path.with_name('attachments.json')
