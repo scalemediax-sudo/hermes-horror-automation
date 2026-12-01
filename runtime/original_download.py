@@ -63,6 +63,9 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
             if intent is None:
                 phase='selected_output_inspection'
                 observed=await port.original_inspect(request)
+                if observed.get('status') in ('wrong_project','wrong_media','media_not_unique','history_prompt_mismatch','image_not_loaded'):
+                    from runtime.original_browser import OriginalBrowserError
+                    raise OriginalBrowserError(observed['status'])
                 c.need(observed.get('origin') in ('https://flow.google.com','https://flow.google') and
                     observed.get('project_id')==request['project_id'] and observed.get('media_id')==media
                     and editor_text_matches(packet['prompt'],observed.get('prompt')),'Selected output, project or History prompt does not match the accepted job.')

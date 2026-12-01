@@ -67,9 +67,9 @@ def original_code(request,*,download=False):
 async def run_original(mcp,request,*,download=False):
     from runtime.flow_operations import marked_result, text_result
     server=mcp._servers.get('playwright')
-    if not server or not server.session:raise ValueError('Selected browser session unavailable.')
+    if not server or not server.session:raise OriginalBrowserError('selected_browser_session_unavailable')
     names={getattr(t,'name',None) if not isinstance(t,dict) else t.get('name') for t in server._tools}
-    if 'browser_run_code_unsafe' not in names:raise ValueError('Fixed browser routine capability unavailable.')
+    if 'browser_run_code_unsafe' not in names:raise OriginalBrowserError('fixed_browser_routine_capability_unavailable')
     async with server._rpc_lock:
         result=await server.session.call_tool('browser_run_code_unsafe',arguments={'code':original_code(request,download=download)})
     result=result.model_dump() if hasattr(result,'model_dump') else result
