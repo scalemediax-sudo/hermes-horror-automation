@@ -25,19 +25,19 @@
 
 Files: create runtime/download_delivery.py and verification/adaptive/test_download_delivery.py.
 Interface: capture(directory) -> baseline; reconcile(baseline, expected_dimensions=None) -> changed stable image candidates, never ready-to-import evidence. CLI capture/inspect uses an explicit baseline path.
-- [ ] Write regressions for unchanged, new, overwrite, ambiguity, incomplete and HTML files; observe RED.
-- [ ] Implement bounded directory checks, full decoding, dimensions, hashes and no automatic registration; observe GREEN.
-- [ ] Document normal menu download and recovery in the authoritative skill.
+- [x] Write regressions for unchanged, new, overwrite, ambiguity, incomplete and HTML files; observe RED.
+- [x] Implement bounded directory checks, full decoding, dimensions, hashes and no automatic registration; observe GREEN.
+- [x] Document normal menu download and recovery in the authoritative skill.
 
 ### Task 2: Image-stage contract
 
 Files: runtime/submission_queue.py, runtime/visual_prompts.py, skills/horror-studio/SKILL.md, docs/adaptive-browser.md.
-- [ ] Write failing tests for owner_action_required=false and studio-only character instruction.
-- [ ] Implement the contract and prompt override without altering approved plans; run regressions.
+- [x] Write failing tests for owner_action_required=false and studio-only character instruction.
+- [x] Implement the contract and prompt override without altering approved plans; run regressions.
 
 ### Task 3: Verify and synchronize
 
-- [ ] Run the full adaptive suite and a live existing-original delivery check.
-- [ ] Obtain one fresh branch review, address important findings, verify again.
-- [ ] Commit/push authorized changes; update idle test clone without touching local edits or project files.
-- [ ] Apply recovery, restart, verify health and source/installed skill equality. Report live limits honestly.
+- [x] Run the full adaptive suite and a live existing-original delivery check.
+- [x] Obtain one fresh branch review, address important findings, verify again.
+- [x] Commit/push authorized changes; update idle test clone without touching local edits or project files.
+- [x] Apply recovery, restart, verify health and source/installed skill equality. Report live limits honestly.
