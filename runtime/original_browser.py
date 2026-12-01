@@ -3,6 +3,12 @@ import json
 import re
 
 
+class OriginalBrowserError(ValueError):
+    def __init__(self,code):
+        self.code=code
+        super().__init__(code)
+
+
 def original_code(request,*,download=False):
     for key in ('project_id','media_id'):
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,200}',str(request.get(key,''))):raise ValueError('Opaque provider IDs required.')
@@ -59,7 +65,7 @@ def original_code(request,*,download=False):
 
 
 async def run_original(mcp,request,*,download=False):
-    from runtime.flow_operations import marked_result
+    from runtime.flow_operations import marked_result, text_result
     server=mcp._servers.get('playwright')
     if not server or not server.session:raise ValueError('Selected browser session unavailable.')
     names={getattr(t,'name',None) if not isinstance(t,dict) else t.get('name') for t in server._tools}
@@ -67,4 +73,14 @@ async def run_original(mcp,request,*,download=False):
     async with server._rpc_lock:
         result=await server.session.call_tool('browser_run_code_unsafe',arguments={'code':original_code(request,download=download)})
     result=result.model_dump() if hasattr(result,'model_dump') else result
-    return marked_result(result,'horrorOriginal')
+    try:return marked_result(result,'horrorOriginal')
+    except ValueError:
+        text=text_result(result)
+        # Only enumerated technical signals escape the browser result. Never
+        # serialize its raw payload, account details or signed image URLs.
+        missing=re.search(r'([A-Za-z][A-Za-z0-9_.]*(?:\([^\n]{0,40}\))?) is not a function',text)
+        if missing:raise OriginalBrowserError('browser_method_unavailable:'+re.sub(r'\([^)]*\)','()',missing[1])) from None
+        if 'Timeout' in text:raise OriginalBrowserError('browser_original_timeout') from None
+        if 'No page' in text or 'No tab' in text:raise OriginalBrowserError('browser_page_unavailable') from None
+        if 'Unsupported' in text:raise OriginalBrowserError('browser_routine_unsupported') from None
+        raise OriginalBrowserError('browser_original_result_missing') from None

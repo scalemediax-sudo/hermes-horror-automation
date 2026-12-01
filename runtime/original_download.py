@@ -29,6 +29,7 @@ def _import_original(path,key,file,proof):
 
 async def download_asset(project,key,port,*,refresh=False,download_directory=None,poll_seconds=1,polls=10):
     result={'state':'blocked','asset_id':key,'generation_requests':0}
+    phase='project_validation'
     try:
         from runtime.run_lifecycle import require_active
         path,plan,state=c.project(project);require_active(path)
@@ -60,6 +61,7 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
                 intent=None
             if intent and intent.get('stage')=='complete':intent=None
             if intent is None:
+                phase='selected_output_inspection'
                 observed=await port.original_inspect(request)
                 c.need(observed.get('origin') in ('https://flow.google.com','https://flow.google') and
                     observed.get('project_id')==request['project_id'] and observed.get('media_id')==media
@@ -70,6 +72,7 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
                 intent={'stage':'activated','binding':binding,'dimensions':dimensions,'baseline':capture(directory),
                         'event_destination':str((path.parent/'download-intents'/('original-'+uuid.uuid4().hex+'.png')).resolve())}
                 store.save(intent_file,intent)  # Ambiguous RPCs must reconcile this same intent.
+                phase='original_download_activation'
                 try:
                     delivery=await port.original_download({**request,'destination':intent['event_destination']})
                 except (Exception,asyncio.CancelledError):delivery={}
@@ -78,6 +81,7 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
                 intent['click_reported']=delivery.get('clicked') is True
                 store.save(intent_file,intent)
             candidate=None;basis='directory-reconciliation'
+            phase='original_delivery_reconciliation'
             for _ in range(max(1,polls)):
                 # Fresh context is required even when the file event was lost.
                 observed=await port.original_inspect(request)
@@ -112,6 +116,7 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
             # Bind only the identity observed by the routine, never model-provided evidence.
             job['provider_media_id']=media;store.save(ledger_file,ledger)
             if job['status']=='accepted':
+                phase='original_asset_registration'
                 _import_original(path,key,Path(candidate['file']),proof)
                 c.need(registered_asset_ready(path,key,plan,c.read(path.parent/'state.json'),compiled),'Original importer did not produce a verified registration.')
                 queue._run_unlocked('complete',path,asset=key,revision=store.active_revision(path.parent))
@@ -121,4 +126,8 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
             return {**result,'state':'complete','delivery_basis':basis,'media_id':media,'file_sha256':candidate['sha256'],
                     'dimensions':candidate['dimensions'],'intent':str(intent_file)}
     except (Exception,asyncio.CancelledError):
-        return {**result,'code':'original_download_blocked','blocker':'Original download precondition or import failed. Preserve intent and queue; inspect saved evidence. No success or retry is assumed.'}
+        error=sys.exception()
+        from runtime.original_browser import OriginalBrowserError
+        detail=error.code if isinstance(error,OriginalBrowserError) else None
+        return {**result,'code':'original_download_blocked','phase':phase,'browser_code':detail,
+                'blocker':'Original download precondition or import failed. Preserve intent and queue; inspect saved evidence. No success or retry is assumed.'}
