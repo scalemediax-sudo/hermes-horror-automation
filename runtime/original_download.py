@@ -40,15 +40,20 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
             ledger_file=store.queue_file(path.parent,store.active_revision(path.parent));ledger=c.read(ledger_file)
             job=ledger['jobs'][key]
             ready=registered_asset_ready(path,key,plan,state,compiled)
+            dependencies={ref:state['assets'][ref]['sha256'] for ref in packet.get('references',[])}
+            c.need(job.get('plan_sha256')==c.plan_hash(plan) and job.get('prompt_sha256')==c.plan_hash(packet)
+                and job.get('dependencies')==dependencies,'Accepted job inputs changed.')
+            if ready:
+                proof=state['assets'][key]['provenance']
+                c.need(job.get('status') in ('accepted','complete') and job.get('receipt')==proof.get('submission_receipt')
+                    and (not job.get('provider_media_id') or job['provider_media_id']==proof.get('provider_media_id')),
+                    'Verified file belongs to another queue job.')
             if ready and not refresh:
                 if job.get('status')=='accepted':
                     queue._run_unlocked('complete',path,asset=key,revision=store.active_revision(path.parent));store.checkpoint(path.parent)
                 return {**result,'state':'complete','cached':True}
             c.need(job.get('status')=='accepted' or (refresh and ready and job.get('status')=='complete'),
                    'A current accepted job is required; a complete queue row without a verified original is not success.')
-            dependencies={ref:state['assets'][ref]['sha256'] for ref in packet.get('references',[])}
-            c.need(job.get('plan_sha256')==c.plan_hash(plan) and job.get('prompt_sha256')==c.plan_hash(packet)
-                and job.get('dependencies')==dependencies,'Accepted job inputs changed.')
             context=c.read(path.parent/'browser-context.json')
             media=job.get('provider_media_id') or job.get('receipt')
             c.need(re.fullmatch(r'[A-Za-z0-9_-]{1,200}',str(media or '')),'Accepted media identity missing.')

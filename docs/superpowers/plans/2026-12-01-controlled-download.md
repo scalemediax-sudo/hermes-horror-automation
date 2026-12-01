@@ -20,17 +20,17 @@
 - An approved plan cannot be rewritten through a nominal planning file operation.
 
 ## Task 1 — Verified download operation
-- [ ] Add RED tests for wrong context, missing events, idempotency, ambiguity and registration failure.
-- [ ] Implement runtime/original_download.py and fixed browser routines; register horror_download_asset in the existing MCP bridge.
-- [ ] Reuse the original importer, durable intent, file decoding/digest and locked queue completion; verify GREEN.
+- [x] Add RED tests for wrong context, missing events, idempotency, ambiguity and registration failure.
+- [x] Implement runtime/original_download.py and fixed browser routines; register horror_download_asset in the existing MCP bridge.
+- [x] Reuse the original importer, durable intent, file decoding/digest and locked queue completion; verify GREEN.
 
 ## Task 2 — Production record ownership
-- [ ] Add RED tests for direct patches, inline Python, shell separators, approved-plan edits and allowed CLI routing.
-- [ ] Implement runtime/production_tools.py and a narrow idempotent pinned dispatcher hook; configure startup/apply recovery and authoritative skill.
-- [ ] Verify forbidden requests cannot reach handlers and safe workflow commands still work.
+- [x] Add RED tests for direct patches, inline Python, shell separators, approved-plan edits and allowed CLI routing.
+- [x] Implement runtime/production_tools.py and a narrow idempotent pinned dispatcher hook; configure startup/apply recovery and authoritative skill.
+- [x] Verify forbidden requests cannot reach handlers and safe workflow commands still work.
 
 ## Task 3 — Independent verification
-- [ ] Run full adaptive suite and fresh branch review; fix important findings.
-- [ ] Commit/push, update only idle test clone, preserve its user changes, restart and verify tool registration.
-- [ ] Ask Hermes to re-download one existing output with refresh=true, monitor its actual tool result and validate saved proof. No new generation.
-- [ ] Record actual result and limits; do not substitute a Codex browser walkthrough for the Hermes test.
+- [x] Run full adaptive suite and fresh branch review; fix important findings.
+- [x] Commit/push, update only idle test clone, preserve its user changes, restart and verify tool registration.
+- [x] Ask Hermes to re-download one existing output with refresh=true, monitor its actual tool result and validate saved proof. No new generation.
+- [x] Record actual result and limits; do not substitute a Codex browser walkthrough for the Hermes test.

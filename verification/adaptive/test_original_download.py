@@ -77,6 +77,12 @@ class OriginalDownload(unittest.IsolatedAsyncioTestCase):
         port=Port(self.folder,self.packet['prompt']);await self.run_download(port)
         self.assertEqual('complete',(await self.run_download(port))['state']);self.assertEqual(1,port.downloads)
 
+    async def test_cached_original_cannot_hide_a_different_queue_job(self):
+        port=Port(self.folder,self.packet['prompt']);await self.run_download(port)
+        file=self.path.with_name('submission-queue.json');ledger=c.read(file)
+        ledger['jobs'][KEY]['receipt']='another-job';c.save(file,ledger)
+        self.assertEqual('blocked',(await self.run_download(port))['state']);self.assertEqual(1,port.downloads)
+
     async def test_complete_row_without_original_is_not_success(self):
         file=self.path.with_name('submission-queue.json');ledger=c.read(file);ledger['jobs'][KEY]['status']='complete';c.save(file,ledger)
         port=Port(self.folder,self.packet['prompt'])
