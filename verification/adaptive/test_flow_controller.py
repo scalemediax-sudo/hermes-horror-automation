@@ -101,4 +101,5 @@ class Bridge(unittest.TestCase):
             self.assertTrue(register(Path('.'))['available']); register(Path('.'))
             result = json.loads(registry.tools['horror_flow_advance']['handler']({'project':'projects/a/plan.json'}))
         self.assertEqual('progress',result['state'])
-        self.assertEqual(9,len(registry.tools))
+        self.assertEqual(10,len(registry.tools))
+        self.assertIn('horror_download_asset',registry.tools)

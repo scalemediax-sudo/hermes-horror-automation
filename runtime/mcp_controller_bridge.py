@@ -18,6 +18,14 @@ def dependencies():
 class ExistingPort:
     def __init__(self,mcp): self.mcp=mcp
 
+    async def original_inspect(self,request):
+        from runtime.original_browser import run_original
+        return await run_original(self.mcp,request)
+
+    async def original_download(self,request):
+        from runtime.original_browser import run_original
+        return await run_original(self.mcp,request,download=True)
+
     async def call(self,name,arguments):
         server=self.mcp._servers.get('playwright')
         if not server or not server.session: raise RuntimeError('Selected Playwright session is unavailable.')
@@ -75,4 +83,18 @@ def register(source_root: Path) -> dict:
                 'mapping':{'type':'object','properties':{'label':{'type':'string'},'observation_id':{'type':'string'}},'required':['label','observation_id'],'additionalProperties':False}},
                 'required':['operation'],'additionalProperties':False}},'required':['project','request'],'additionalProperties':False}},
             handler=operation_handler,is_async=False)
-    return {'available':True,'registered':not already}
+    def download_handler(args,**kwargs):
+        from runtime.original_download import download_asset
+        try:
+            result=mcp._run_on_mcp_loop(lambda:download_asset(args['project'],args['asset_id'],ExistingPort(mcp),
+                refresh=args.get('refresh',False)),timeout=120)
+        except (Exception,asyncio.CancelledError):
+            result={'state':'blocked','code':'original_download_interrupted','blocker':'Inspect the saved download intent; do not repeat a download or patch completion records.'}
+        return json.dumps(result,ensure_ascii=False)
+    if not registry.get_toolset_for_tool('horror_download_asset'):
+        registry.register(name='horror_download_asset',toolset='mcp-playwright',schema={
+            'name':'horror_download_asset','description':'Download and register one accepted Flow original, verify its exact media and History prompt, then complete its queue item. Generates no media. Refresh re-downloads a verified existing asset for an explicit check.',
+            'parameters':{'type':'object','properties':{'project':{'type':'string'},'asset_id':{'type':'string'},
+                'refresh':{'type':'boolean'}},'required':['project','asset_id'],'additionalProperties':False}},
+            handler=download_handler,is_async=False)
+    return {'available':True,'registered':not already,'original_download_tool':True}

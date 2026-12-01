@@ -24,6 +24,8 @@ def apply():
     from runtime.workflow_integrity import apply as patch_workflow
     patch_gallery(ROOT/'.local/runtime/hermes-agent')
     patch_workflow(ROOT/'.local/runtime/hermes-agent')
+    from runtime.production_tools import apply as patch_production_tools
+    patch_production_tools(ROOT/'.local/runtime/hermes-agent')
     from runtime.run_lifecycle import apply as patch_lifecycle
     patch_lifecycle(ROOT/'.local/runtime/hermes-agent')
     tmp=file.with_suffix('.yaml.tmp');tmp.write_text(yaml.safe_dump(cfg,sort_keys=False,allow_unicode=True),encoding='utf-8');tmp.replace(file)
