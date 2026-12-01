@@ -16,7 +16,7 @@ Only two keys are required. `N8N_API_KEY` and `N8N_BASE_URL` are optional placeh
 
 ## What the bot asks
 
-Image generation uses a submit/collect queue: independent prompts are submitted about five seconds apart, then results are collected together. Dependent scenes wait for their actual character/background references, with saved tags/attachments reused for consistency. Provider limits and submission confirmation still apply. See [batch submission](docs/batch-submission.md).
+Image generation uses a submit/collect queue: submit every eligible prompt in the current dependency wave at least five seconds after the previous acceptance, then download that wave's originals one by one after all its output identities are known. Completed provider images free generation capacity before file download. Normal downloads are deferred while the wave is still dispatching. Dependent scenes wait for their actual character/background references, with saved tags/attachments reused for consistency. Provider limits and submission confirmation still apply. See [batch submission](docs/batch-submission.md).
 
 The [original Codex + Flow visual workflow](docs/original-workflow.md) and byte-preserved prompt templates are included. The prompt adapter restores the exact flat semi-realistic Indian 2D style, separates pre-action stills from motion, and gives the queue concrete prompts/reference tags. The queue requires current composer attachment evidence for scene openings.
 

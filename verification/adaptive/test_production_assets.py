@@ -51,6 +51,53 @@ class ProductionAssets(unittest.TestCase):
         self.assertIs(False,status.get('owner_action_required'))
         self.assertEqual('continue_automatically',status.get('operator_action'))
 
+    def two_characters(self):
+        self.plan['characters'].append({**self.plan['characters'][0],'id':'CHAR-02-OTHER','name':'Other'})
+        c.accept_plan(self.plan,self.state,'option-a');c.save(self.path,self.plan);c.save(self.path.with_name('state.json'),self.state)
+        compile_plan(self.path)
+
+    def test_first_finished_image_is_not_collected_before_remaining_prompts(self):
+        self.two_characters();run('reserve',self.path,asset='CHAR-01-MEERA',now=100)
+        run('accepted',self.path,asset='CHAR-01-MEERA',receipt='job-1',now=105)
+        file=self.path.with_name('submission-queue.json');ledger=c.read(file)
+        ledger['jobs']['CHAR-01-MEERA'].update(provider_media_id='media-1',provider_status='complete');c.save(file,ledger)
+        status=run('next',self.path,now=110,max_pending=1)
+        self.assertFalse(status.get('collection_allowed',True))
+        self.assertEqual('dispatch',status.get('phase'))
+        self.assertEqual('CHAR-02-OTHER',status['work_packet']['asset'])
+        self.assertEqual([],status.get('in_flight'))
+
+    def test_all_submitted_images_must_finish_before_collection(self):
+        self.two_characters()
+        for index,key in enumerate(['CHAR-01-MEERA','CHAR-02-OTHER']):
+            run('reserve',self.path,asset=key,now=100+index*10);run('accepted',self.path,asset=key,receipt='job-'+str(index),now=101+index*10)
+        status=run('next',self.path,now=120)
+        self.assertFalse(status.get('collection_allowed',True))
+        self.assertEqual('wait_generation',status.get('phase'))
+        file=self.path.with_name('submission-queue.json');ledger=c.read(file)
+        for index,job in enumerate(ledger['jobs'].values()):job.update(provider_media_id='media-'+str(index),provider_status='complete')
+        c.save(file,ledger);status=run('next',self.path,now=130)
+        self.assertTrue(status.get('collection_allowed',False));self.assertEqual('collect',status.get('phase'))
+
+    def test_failed_wave_preserves_completed_outputs_without_unlocking_next_wave(self):
+        self.two_characters()
+        for index,key in enumerate(['CHAR-01-MEERA','CHAR-02-OTHER']):
+            run('reserve',self.path,asset=key,now=100+index*10);run('accepted',self.path,asset=key,receipt='job-'+str(index),now=101+index*10)
+        run('failed',self.path,asset='CHAR-02-OTHER',evidence='Provider rejected this job',now=120)
+        file=self.path.with_name('submission-queue.json');ledger=c.read(file)
+        ledger['jobs']['CHAR-01-MEERA'].update(provider_media_id='media-1',provider_status='complete');c.save(file,ledger)
+        status=run('next',self.path,now=130)
+        self.assertTrue(status.get('collection_allowed',False));self.assertEqual('salvage',status.get('phase'))
+        self.assertEqual(['CHAR-01-MEERA'],status.get('ready_to_collect'));self.assertIsNone(status['work_packet'])
+
+    def test_direct_reservation_cannot_bypass_a_failed_wave(self):
+        self.two_characters()
+        run('reserve',self.path,asset='CHAR-01-MEERA',now=100)
+        run('accepted',self.path,asset='CHAR-01-MEERA',receipt='job-1',now=101)
+        run('failed',self.path,asset='CHAR-01-MEERA',evidence='Provider failure',now=102)
+        with self.assertRaisesRegex(ValueError,'failed'):
+            run('reserve',self.path,asset='CHAR-02-OTHER',now=110)
+
     def test_standalone_queue_updates_derived_checkpoint(self):
         run('reserve',self.path,asset='CHAR-01-MEERA',now=100)
         run('accepted',self.path,asset='CHAR-01-MEERA',receipt='job-1',now=105)

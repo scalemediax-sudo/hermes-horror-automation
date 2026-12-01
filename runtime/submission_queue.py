@@ -50,6 +50,9 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
     def dependency_hashes(key):
         return {dep:state['assets'][dep]['sha256'] for dep in tasks[key] if exists(dep)}
     pending=[key for key,job in jobs.items() if job['status'] in ('submitting','accepted')]
+    # A completed provider image still awaits original-file collection, but no
+    # longer occupies a generation slot. Output identity must be observed.
+    in_flight=[key for key in pending if not jobs[key].get('provider_media_id')]
     uncertain=[key for key in pending if jobs[key]['status']=='submitting']
     stale=[key for key in pending if key not in tasks or
            len(dependency_hashes(key))!=len(tasks[key]) or jobs[key].get('dependencies',{})!=dependency_hashes(key) or
@@ -62,15 +65,35 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
     missing_backgrounds={a['id'] for a in plan['backgrounds'] if not exists(a['id'])}
     if missing_characters:eligible=[key for key in eligible if key in missing_characters]
     elif missing_backgrounds:eligible=[key for key in eligible if key in missing_backgrounds]
+    wave='characters' if missing_characters else 'backgrounds' if missing_backgrounds else 'openings'
+    wave_keys=[asset['id'] for asset in plan['characters']] if wave=='characters' else (
+        [asset['id'] for asset in plan['backgrounds']] if wave=='backgrounds' else [f'opening-{scene["scene"]:03}' for scene in plan['scenes']])
+    failed_wave=[key for key in wave_keys if jobs.get(key,{}).get('status')=='failed' and not exists(key)]
+    wave_waiting=[key for key in wave_keys if key in in_flight]
+    collect_ready=[key for key in wave_keys if key in pending and jobs[key].get('provider_media_id')]
+    # Save successful originals in a failed wave so an evidence-backed later
+    # revision can proceed. Failure never unlocks more dispatch/dependencies.
+    salvage_allowed=bool(failed_wave and collect_ready and not (uncertain or stale or wave_waiting))
+    collection_allowed=not (eligible or uncertain or stale or failed_wave or wave_waiting) or salvage_allowed
+    phase=('reconcile' if uncertain or stale else 'salvage' if salvage_allowed else 'blocked' if failed_wave else
+           ('dispatch' if len(in_flight)<max_pending else 'wait_capacity') if eligible else
+           'wait_generation' if wave_waiting else 'collect' if any(not exists(key) for key in wave_keys) else 'complete')
     attachments=ledger.setdefault('attachments',{})
     if command in ('status','next'):
-        can_submit=bool(eligible and not uncertain and not stale and len(pending)<max_pending)
+        can_submit=bool(eligible and not uncertain and not stale and not failed_wave and len(in_flight)<max_pending)
         next_key=eligible[0] if can_submit else None
         return {'eligible':eligible,'pending':pending,'unconfirmed':uncertain,'stale_references':stale,'wait_seconds':round(delay,2),
-                'next':'Reconcile unconfirmed/stale submission' if uncertain or stale else ('Collect pending results' if len(pending)>=max_pending or not eligible else 'Submit next ready image after wait_seconds'),
+                'next':{'reconcile':'Reconcile unconfirmed/stale submission','blocked':'Reconcile failed images; do not regenerate blindly',
+                        'dispatch':'Submit next ready image after wait_seconds; do not download yet',
+                        'wait_capacity':'Observe generation completion to free capacity; do not download yet',
+                        'wait_generation':'Observe the remaining generation outputs; do not download yet',
+                        'salvage':'Save completed originals from the failed wave; keep failed jobs blocked and do not generate replacements blindly',
+                        'collect':'Download/register current-wave originals one at a time','complete':'All current originals are verified'}[phase],
                 'work_packet':{'asset':next_key,**compiled['images'][next_key]} if next_key else None,
                 'unverified_assets':[key for key in tasks if key in state.get('assets',{}) and not exists(key)],
                 'do_not_wait_for_completion':can_submit,
+                'wave':wave,'phase':phase,'in_flight':in_flight,'collection_allowed':collection_allowed,
+                'ready_to_collect':collect_ready if collection_allowed else [],
                 'owner_action_required':False,
                 'operator_action':'continue_automatically',
                 'note':'Queue readiness is not proof that the provider permits another job. Respect the actual UI capacity.'}
@@ -89,9 +112,10 @@ def _run_unlocked(command,project,asset=None,receipt=None,revision=1,evidence=No
         attachments[asset]={'references':proof['references'],'dependencies':dependency_hashes(asset),
                             'prompt_sha256':c.plan_hash(compiled['images'][asset]),'verified_at':stamp}
     elif command=='reserve':
+        c.need(not failed_wave,'Reconcile failed images in this wave before further reservations; no automatic retry or continuation is authorized')
         c.need(not uncertain,'Do not submit another image while the previous submission is unconfirmed')
         c.need(not stale,'Reconcile pending images whose input references changed')
-        c.need(len(pending)<max_pending,'Collect pending results before exceeding the local job window')
+        c.need(len(in_flight)<max_pending,'Observe generation completion before exceeding the local job window; downloads do not free generation capacity')
         c.need(delay==0,'Wait at least five seconds between submissions')
         c.need(asset in eligible,'Asset already submitted/generated, or references not ready')
         if tasks[asset]:

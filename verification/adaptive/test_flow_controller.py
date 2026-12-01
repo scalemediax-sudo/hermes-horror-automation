@@ -14,6 +14,12 @@ from verification.adaptive.test_browser_operations import FlowPort
 
 
 class Controller(unittest.IsolatedAsyncioTestCase):
+    async def test_failed_wave_without_inflight_work_is_blocked_not_polled_forever(self):
+        blocked={'unverified_assets':[],'stale_references':[],'unconfirmed':[],'phase':'blocked',
+                 'in_flight':[],'work_packet':None,'pending':[],'eligible':['CHAR-02-OTHER']}
+        with patch('runtime.flow_controller.queue._run_unlocked',return_value=blocked):
+            result=await advance(str(self.path),FlowPort(),now=100)
+        self.assertEqual('blocked',result['state'])
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)

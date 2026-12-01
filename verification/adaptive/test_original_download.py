@@ -61,6 +61,16 @@ class OriginalDownload(unittest.IsolatedAsyncioTestCase):
         port=Port(self.folder,'different prompt')
         self.assertEqual('blocked',(await self.run_download(port))['state']);self.assertEqual(0,port.downloads)
 
+    async def test_download_is_deferred_until_other_prompts_in_wave_are_sent(self):
+        self.plan['characters'].append({**self.plan['characters'][0],'id':'CHAR-02-OTHER','name':'Other'})
+        c.accept_plan(self.plan,self.state,'option-a');c.save(self.path,self.plan);c.save(self.path.with_name('state.json'),self.state)
+        compile_plan(self.path);packet=c.read(self.path.with_name('visual-prompts.json'))['images'][KEY]
+        file=self.path.with_name('submission-queue.json');ledger=c.read(file)
+        ledger['jobs'][KEY].update(plan_sha256=c.plan_hash(self.plan),prompt_sha256=c.plan_hash(packet));c.save(file,ledger)
+        port=Port(self.folder,packet['prompt']);result=await self.run_download(port)
+        self.assertEqual('waiting',result['state']);self.assertEqual('image_wave_not_ready_for_collection',result['code'])
+        self.assertEqual(0,port.downloads)
+
     async def test_ambiguous_delivery_does_not_repeat_click(self):
         port=Port(self.folder,self.packet['prompt'],ambiguous=True)
         self.assertEqual('needs_observation',(await self.run_download(port))['state'])

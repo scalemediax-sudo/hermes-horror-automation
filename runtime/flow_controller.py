@@ -81,6 +81,8 @@ async def advance(project: str, port, now: float | None = None) -> dict:
             if status['unconfirmed']:
                 observation=await observe(port,{'operation':'inspect_job'})
                 return _reconcile(path,observation,now=stamp)
+            if status.get('phase')=='blocked' and not status.get('in_flight'):
+                return outcome('blocked',blocker='This image wave contains a confirmed failed job. Successful originals are preserved; reconcile failure within the existing budget before further generation.')
             packet=status['work_packet']
             if packet:
                 delay=status['wait_seconds']
@@ -127,6 +129,10 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                 return response
             pending=status['pending']
             if pending:
+                if status.get('collection_allowed'):
+                    return outcome('needs_observation',{'ready_to_collect':status['ready_to_collect'],'phase':status['phase']},
+                        'Call horror_download_asset for each ready original, one at a time. Preserve any failed jobs as blocked; no automatic replacement or dependent-wave submission is authorized by collection.')
+                pending=status.get('in_flight') or pending
                 ledger=c.read(store.queue_file(path.parent,revision))
                 cursor=context.get('poll_cursor',0)%len(pending);key=pending[cursor]
                 context['poll_cursor']=cursor+1;store.save(context_file,context)
@@ -142,8 +148,10 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                 if job_status in ('complete','completed','succeeded','ready'):
                     media_id=result['evidence'].get('media_id')
                     if not media_id:return outcome('needs_observation',result['evidence'],'Identify the actual media output associated with this job before downloading.')
-                    ledger['jobs'][key]['provider_media_id']=media_id;store.save(store.queue_file(path.parent,revision),ledger)
-                    return outcome('needs_observation',{'asset':key,**result['evidence']},'Download/register the original with technical file/job evidence, then complete the queue item. No image zoom or visual-quality review; continue the next eligible prompt and send all scene openings in the Telegram gallery when ready.')
+                    ledger['jobs'][key].update(provider_media_id=media_id,provider_status='complete');store.save(store.queue_file(path.parent,revision),ledger)
+                    store.checkpoint(path.parent)
+                    return outcome('progress',{'asset':key,**result['evidence'],'next_action':'advance_queue'},
+                        'Generation completed and capacity is free. Call advance again; dispatch remaining eligible prompts before downloading this wave.')
                 if job_status not in ('pending','queued','running','generating','processing'):
                     return outcome('needs_observation',result['evidence'],'Provider status is unknown; inspect its actual job/card rather than waiting indefinitely.')
                 return outcome('waiting',result['evidence'],wake=10)

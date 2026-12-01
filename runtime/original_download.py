@@ -54,6 +54,12 @@ async def download_asset(project,key,port,*,refresh=False,download_directory=Non
                 return {**result,'state':'complete','cached':True}
             c.need(job.get('status')=='accepted' or (refresh and ready and job.get('status')=='complete'),
                    'A current accepted job is required; a complete queue row without a verified original is not success.')
+            if not (refresh and ready):
+                schedule=queue._run_unlocked('next',path,revision=store.active_revision(path.parent))
+                if not schedule.get('collection_allowed'):
+                    return {**result,'state':'waiting','code':'image_wave_not_ready_for_collection',
+                            'phase':schedule['phase'],'next_action':'advance_queue',
+                            'blocker':'Submit every eligible prompt in this wave at least five seconds apart and observe all outputs before downloading. Respect actual capacity; do not duplicate unknown jobs.'}
             context=c.read(path.parent/'browser-context.json')
             media=job.get('provider_media_id') or job.get('receipt')
             c.need(re.fullmatch(r'[A-Za-z0-9_-]{1,200}',str(media or '')),'Accepted media identity missing.')
