@@ -67,6 +67,8 @@ def configure(profile=None, browser=None):
     # Preserve profile-local owner binding and the authorized extension token.
     copied = {k:v for k,v in secrets.items() if v and k in ['NVIDIA_API_KEY','TELEGRAM_BOT_TOKEN','N8N_API_KEY','N8N_BASE_URL','MAX_REPLACEMENT_BATCHES']}
     old_env = read_env(home/'.env')
+    if secrets.get('HERMES_FLOW_DOWNLOAD_DIR'):
+        copied['HERMES_FLOW_DOWNLOAD_DIR']=secrets['HERMES_FLOW_DOWNLOAD_DIR']
     if changed:copied['PLAYWRIGHT_MCP_EXTENSION_TOKEN']=''
     # Extension tokens are entered only in this private profile, never imported
     # from root .env: a rerun after switching must not resurrect an old token.
@@ -136,7 +138,7 @@ def profile_env():
     inherited={k:v for k,v in os.environ.items() if k.upper() in keep}
     values=read_env(home/'.env')
     allowed={'NVIDIA_API_KEY','TELEGRAM_BOT_TOKEN','TELEGRAM_ALLOWED_USERS',
-             'PLAYWRIGHT_MCP_EXTENSION_TOKEN','N8N_API_KEY','N8N_BASE_URL','MAX_REPLACEMENT_BATCHES'}
+             'PLAYWRIGHT_MCP_EXTENSION_TOKEN','N8N_API_KEY','N8N_BASE_URL','MAX_REPLACEMENT_BATCHES','HERMES_FLOW_DOWNLOAD_DIR'}
     safe={k:v for k,v in values.items() if k in allowed}
     if os.name=='nt':
         from runtime.windows_shell import find_git_bash

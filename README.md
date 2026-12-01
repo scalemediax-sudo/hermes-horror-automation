@@ -29,6 +29,10 @@ After Continue, the agent reviews all four alternatives in the browser, selects 
 
 ## Files and commands
 
+Original image downloads use the built-in `horror_download_asset` tool, registered automatically when this clone starts Hermes. It checks the selected media and prompt, downloads the original once, recovers a missing download notification through file-delivery checks, and validates registration before completing the queue. Direct production-record patches are blocked. See [controlled downloads](docs/controlled-downloads.md) and the [actual Hermes test](docs/controlled-download-verification.md).
+
+Chrome's default Downloads folder works without another setting. If Chrome saves somewhere else, set `HERMES_FLOW_DOWNLOAD_DIR` to that absolute folder in the local `.env` before onboarding/configuration. Existing configured profiles can set it in `.local/hermes-home/.env` while the gateway is stopped, then restart. No credentials belong in Git. Website/browser changes and missing permissions can still cause a clear blocker; the tool never treats a screenshot or an unverified file as an original.
+
 Telegram stays quiet during routine work. It sends required choices, brief stage-completion updates, final delivery and actionable errors with their fixes. Existing installs can apply this with `./quiet-telegram.ps1`, then restart an idle gateway. See [Telegram updates](docs/telegram-updates.md).
 
 For the Windows WSL/Bash lookup error or invalid browser-click references, existing installs can run `./apply-recovery.ps1` after pulling updates, then restart an idle gateway. See [failure recovery](docs/failure-recovery.md). It pins full Git Bash and updates browser-call settings/instructions; it does not execute a production test or prove a previously blocked button is fixed.
