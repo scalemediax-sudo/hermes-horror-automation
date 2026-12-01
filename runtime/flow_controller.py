@@ -122,7 +122,9 @@ async def advance(project: str, port, now: float | None = None) -> dict:
                     ledger.setdefault('unsubmitted_attempts',[]).append({'asset':packet['asset'],'at':job['at'],'status':'blocked'})
                     store.save(file,ledger)
                 store.checkpoint(path.parent)
-                return outcome('progress' if result['status']=='confirmed' else 'needs_observation',result['evidence'],result.get('blocker'))
+                response=outcome('progress' if result['status']=='confirmed' else 'needs_observation',result['evidence'],result.get('blocker'))
+                if result.get('code'):response['code']=result['code']
+                return response
             pending=status['pending']
             if pending:
                 ledger=c.read(store.queue_file(path.parent,revision))
@@ -210,7 +212,9 @@ async def operate(project: str, request: dict, port) -> dict:
                 store.save(context_file,{'project_id':result['evidence']['project_id'],'revision':1,'max_pending':3})
             if result['status']=='confirmed' and operation=='download_original':
                 store.save(path.parent/'last-original-download.json',result['evidence'])
-            return outcome('progress' if result['status']=='confirmed' else 'needs_observation',result['evidence'],result.get('blocker'))
+            response=outcome('progress' if result['status']=='confirmed' else 'needs_observation',result['evidence'],result.get('blocker'))
+            if result.get('code'):response['code']=result['code']
+            return response
     except HandoffError as error:
         return {**outcome('blocked',blocker=str(error)),'code':error.code}
     except (ValueError,KeyError,OSError,store.Busy):

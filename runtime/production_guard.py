@@ -7,6 +7,7 @@ from studio import core as c
 from runtime import operation_store as store
 from runtime.asset_evidence import registered_asset_ready
 from runtime.flow_operations import OBSERVE, refs
+from studio.handoff import editor_text_matches,HandoffError
 
 
 def _text(result):
@@ -57,8 +58,9 @@ async def before_submission(server,snapshot,ref,now=None):
             observation=_observation(await server.session.call_tool('browser_evaluate',arguments={'function':OBSERVE}))
             c.need(observation.get('project_id')==project_id and observation.get('origin')==parsed.scheme+'://'+parsed.netloc,'Composer project changed')
             prompt=observation.get('prompt')
-            matches=[key for key,packet in compiled['images'].items() if packet['prompt']==prompt]
-            c.need(matches,'Use the exact compiled work-packet prompt, not a rewritten scene prompt')
+            if prompt is None:raise HandoffError('prompt_not_observed')
+            matches=[key for key,packet in compiled['images'].items() if editor_text_matches(packet['prompt'],prompt)]
+            if not matches:raise HandoffError('prompt_changed')
             revision=store.active_revision(path.parent);ledger=c.read(store.queue_file(path.parent,revision))
             reserved=[key for key in matches if ledger.get('jobs',{}).get(key,{}).get('status')=='submitting']
             c.need(len(reserved)==1,'Reserve exactly one eligible work packet before Generate; reconcile unknown submissions')
@@ -90,7 +92,7 @@ async def before_submission(server,snapshot,ref,now=None):
             store.save(store.queue_file(path.parent,revision),ledger)
         return None
     except (ValueError,KeyError,OSError,store.Busy) as error:
-        return {'error':str(error),'code':'production_precondition','input_not_attempted':True,
+        return {'error':str(error),'code':error.code if isinstance(error,HandoffError) else 'production_precondition','input_not_attempted':True,
                 'checkpoint_required':True,'stop_recovery':True,
                 'next_step':'Use the current compiled queue work packet and original-download evidence. Preserve existing jobs/files; do not bypass this check with another input tool.'}
 

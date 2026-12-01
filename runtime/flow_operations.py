@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from studio.handoff import editor_text_matches,HandoffError
 
 # DOM observation uses no private endpoints, cookies, tokens or page mutation.
 OBSERVE = r'''() => {
@@ -65,7 +66,7 @@ def intended_context(observation, request):
     if request.get('project_id') and observation.get('project_id')!=request['project_id']:
         return False
     if request['operation']=='submit_image':
-        return observation.get('prompt')==request.get('prompt') and {x['id'] for x in observation.get('attachments',[])}==set(request.get('dependencies',{}))
+        return editor_text_matches(request.get('prompt'),observation.get('prompt')) and {x['id'] for x in observation.get('attachments',[])}==set(request.get('dependencies',{}))
     if request['operation']=='download_original':
         return bool(request.get('media_id')) and observation.get('selected_media_id')==request['media_id']
     return True
@@ -74,9 +75,9 @@ def intended_context(observation, request):
 def correlated_job(job, request):
     if job.get('kind')!='job':return False
     prompt=job.get('prompt');digest=job.get('prompt_sha256')
-    if prompt is not None and prompt!=request.get('prompt'):return False
+    if prompt is not None and not editor_text_matches(request.get('prompt'),prompt):return False
     if digest is not None and digest!=request.get('prompt_sha256'):return False
-    return bool((prompt and prompt==request.get('prompt')) or (digest and digest==request.get('prompt_sha256')))
+    return bool((prompt and editor_text_matches(request.get('prompt'),prompt)) or (digest and digest==request.get('prompt_sha256')))
 
 
 def refs(snapshot, role, labels=None):
@@ -122,17 +123,23 @@ async def prepare(port, request):
         expected = request.get('dependencies', {})
         actual = {x['id']: x['label'] for x in before['attachments']}
         if set(actual) != set(expected):
-            raise ValueError('Composer reference IDs do not match required saved ingredients.')
+            raise HandoffError('composer_references_changed')
         boxes = refs(before['snapshot'], 'textbox')
         if len(boxes) != 1:
-            raise ValueError('Prompt composer was not uniquely identified.')
-        result = await port.call('browser_type', {'element': 'current prompt composer', 'ref': boxes[0]['ref'],
-                                                   'text': request['prompt'], 'submit': False})
-        if result.get('error') or result.get('isError'):
-            raise ValueError('Prompt entry failed; inspect composer before submitting.')
-        before = await observe(port, request)
+            raise HandoffError('prompt_composer_ambiguous')
+        if before.get('prompt') is None:raise HandoffError('prompt_not_observed')
+        if not editor_text_matches(request.get('prompt'),before.get('prompt')):
+            result = await port.call('browser_type', {'element': 'current prompt composer', 'ref': boxes[0]['ref'],
+                                                       'text': request['prompt'], 'submit': False})
+            if result.get('error') or result.get('isError'):
+                raise HandoffError('prompt_entry_failed')
+            before = await observe(port, request)
+        if before.get('origin') not in ('https://flow.google.com','https://flow.google','https://labs.google') or before.get('project_id')!=request.get('project_id'):
+            raise HandoffError('browser_project_changed')
+        if {x['id'] for x in before.get('attachments',[])}!=set(expected):raise HandoffError('composer_references_changed')
+        if before.get('prompt') is None:raise HandoffError('prompt_not_observed')
         if not intended_context(before, request):
-            raise ValueError('Entered prompt or actual saved ingredients changed during preparation.')
+            raise HandoffError('prompt_changed')
     if request['operation']=='download_original' and not intended_context(before,request):
         raise ValueError('Open the exact selected media output before downloading.')
     return before

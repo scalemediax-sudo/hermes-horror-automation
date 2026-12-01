@@ -1,5 +1,6 @@
 """Shared, non-mutating contracts at the planner/browser boundary."""
 from pathlib import Path
+import re
 
 MESSAGES={
     'project_required':'Select an existing project by folder name or projects/PROJECT/plan.json.',
@@ -10,6 +11,7 @@ MESSAGES={
     'prompt_entry_failed':'The browser did not confirm prompt entry. Inspect the current editor before input.',
     'composer_references_changed':'The composer references differ from the required saved ingredients. Restore their exact identities before input.',
     'prompt_composer_ambiguous':'The current prompt editor could not be identified uniquely. Refresh its snapshot before input.',
+    'browser_project_changed':'The browser left the bound Flow project during preparation. Re-observe that project before input.',
 }
 
 
@@ -30,3 +32,11 @@ def resolve_project_path(project, *, root, projects):
     if not candidate.is_relative_to(projects):raise HandoffError('project_outside_workspace')
     if not candidate.is_file():raise HandoffError('project_plan_missing')
     return candidate
+
+
+def editor_text_matches(expected, observed):
+    """Compare rendered prose, never rewrite locked source text or its digest."""
+    if not isinstance(expected,str) or not isinstance(observed,str):return False
+    def rendered(text):return re.sub(r'[ \t\r\n\f\v\u00a0]+',' ',text).strip(' ')
+    expected_rendered=rendered(expected)
+    return bool(expected_rendered) and expected_rendered==rendered(observed)

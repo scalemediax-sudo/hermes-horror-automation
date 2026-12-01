@@ -3,6 +3,7 @@ import asyncio
 import uuid
 from typing import Protocol
 from runtime import flow_operations as flow
+from studio.handoff import HandoffError
 
 
 class BrowserPort(Protocol):
@@ -70,6 +71,9 @@ async def execute_operation(port: BrowserPort, request: dict) -> dict:
                     outcome = await flow.verify(port, request, before)
                 else:return {**result,'status':'blocked','blocker':'No activation occurred; current target hit test failed.'}
             return {**result, **outcome}
+    except HandoffError as error:
+        result.update(status='unknown' if activated else 'blocked',code=error.code,blocker=str(error),input_not_attempted=not activated)
+        return result
     except (Exception, asyncio.CancelledError) as error:
         # Do not serialize raw tool errors, which may contain signed URLs/account payloads.
         result.update(status='unknown' if activated else 'blocked', blocker='Operation interrupted; reconcile before retry.' if activated else 'Browser precondition failed; inspect the intended visible Flow composer and saved ingredients.')

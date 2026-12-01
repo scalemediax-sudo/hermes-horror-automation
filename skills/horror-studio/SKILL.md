@@ -5,6 +5,12 @@ description: Use for onboarding, starting or resuming a Hindi horror video, supp
 
 # Hermes Horror Automation
 
+## Planner/browser handoff
+
+Use the shared project selection contract: a saved folder name, projects/NAME[/plan.json], or absolute project folder/plan path all identify the same existing project. Missing or outside-workspace selections return specific error codes; never substitute another project. Current lifecycle fences still apply after resolution.
+
+Editor readback is compared using the shared wording rule: presentation whitespace may differ, while every word, Hindi character, punctuation mark and case stays locked. The original compiled prompt, script and source hashes are never rewritten. If the correct prompt and ingredients are already present, leave the composer untouched. Do not repeatedly clear/re-paste to eliminate Flow's paragraph spacing. A real wording mismatch permits one original-prompt entry followed by readback; missing/ambiguous editor or a persistent mismatch is a specific precondition blocker, not an async/provider-generation error.
+
 ## Fresh generation versus resume
 
 An explicit request such as "start a completely new generation", "start a new video", or `/new` starts fresh intake. The gateway preserves the prior project, fences it inactive and uses native Hermes session reset before forwarding a fresh-intake request. Keep browser/profile, intro and voice preferences, but never copy the old script, approvals, gallery, queue or provider URLs into the new run. Create a distinct local project with `studio.py new --request-id REQUEST_ID` using the ID in that intake message after obtaining the required information; create new provider projects for that run. A later Stop/New supersedes older intake IDs. Until a current project is activated, old explicit `--project` tool calls are blocked. Do not interpret a fresh request as Continue or Regenerate.
